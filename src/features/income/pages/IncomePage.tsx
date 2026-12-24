@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
-  Banknote, Briefcase, Building2, CalendarDays, Check, ChevronDown,
+  Banknote, BriefcaseBusiness , Building2, CalendarDays, Check, ChevronDown,
   CircleDollarSign, Edit3, Filter, Laptop, Pause, Plus, RefreshCw, Search,
   Tag, TrendingUp, Wallet, X,
 } from 'lucide-react'
