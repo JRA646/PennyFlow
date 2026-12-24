@@ -120,11 +120,13 @@ export async function getSavingsOverview(selectedMonth: string): Promise<Savings
     totalSavedPhp += amountPhp
     if (row.contribution_date.slice(0, 7) === selectedMonth) contributedThisMonthPhp += amountPhp
 
-    if (goal && row.currency === goal.currency) {
-      totalsByGoal.set(row.savings_goal_id, (totalsByGoal.get(row.savings_goal_id) ?? 0) + numeric(row.amount))
+    if (goal) {
       countsByGoal.set(row.savings_goal_id, (countsByGoal.get(row.savings_goal_id) ?? 0) + 1)
-    } else if (goal) {
-      currencyMismatchCount += 1
+      if (row.currency === goal.currency) {
+        totalsByGoal.set(row.savings_goal_id, (totalsByGoal.get(row.savings_goal_id) ?? 0) + numeric(row.amount))
+      } else {
+        currencyMismatchCount += 1
+      }
     }
 
     return {
@@ -254,5 +256,24 @@ export async function deleteSavingsContribution(id: string): Promise<void> {
   const userId = await requireUserId()
   const { error } = await supabase.from('pf_savings_contributions')
     .delete().eq('id', id).eq('user_id', userId)
+  if (error) throw error
+}
+
+export async function deleteSavingsGoal(id: string): Promise<void> {
+  const userId = await requireUserId()
+  const { data: contributions, error: contributionError } = await supabase.from('pf_savings_contributions')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('savings_goal_id', id)
+    .limit(1)
+  if (contributionError) throw contributionError
+  if (contributions?.length) {
+    throw new Error('This goal has contribution history. Delete its contributions individually first, or mark the goal as Cancelled to preserve its history.')
+  }
+
+  const { error } = await supabase.from('pf_savings_goals')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', userId)
   if (error) throw error
 }

@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import type { LayoutContext } from '../../../components/layout/AppLayout'
 import {
-  createSavingsContribution, createSavingsGoal, deleteSavingsContribution,
+  createSavingsContribution, createSavingsGoal, deleteSavingsContribution, deleteSavingsGoal,
   getSavingsOverview, updateSavingsContribution, updateSavingsGoal,
 } from '../services/savingsService'
 import type {
@@ -140,6 +140,21 @@ export function SavingsGoalsPage() {
     })
     setGoalFormError(''); setMutationError(''); setGoalModalOpen(true)
   }
+
+  const handleDeleteGoal = async (goal: SavingsGoal) => {
+    if (goal.contribution_count > 0) {
+      setMutationError('This goal has contribution history. Delete its contributions individually first, or mark the goal as Cancelled to preserve its history.')
+      return
+    }
+    if (!window.confirm('Delete "' + goal.name + '"? This goal has no contributions and this action cannot be undone.')) return
+    setMutationError('')
+    try {
+      await deleteSavingsGoal(goal.id)
+      setRefreshKey(value => value + 1)
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : 'Unable to delete savings goal.')
+    }
+  }
   const openNewContribution = (goal?: SavingsGoal) => {
     const eligibleGoals = (data?.goals ?? []).filter(item => item.status === 'active' && item.current_saved < item.target_amount)
     const selected = goal && eligibleGoals.some(item => item.id === goal.id) ? goal.id : eligibleGoals[0]?.id ?? ''
@@ -238,7 +253,11 @@ export function SavingsGoalsPage() {
             return <article className="sg-goal-card" key={goal.id}>
               <div className="sg-goal-top">
                 <span className="sg-goal-icon"><Target size={18}/></span>
-                <div className="sg-goal-actions"><StatusPill status={status}/><button className="icon-button" onClick={() => openEditGoal(goal)} aria-label={'Edit ' + goal.name}><Edit3 size={14}/></button></div>
+                <div className="sg-goal-actions">
+                  <StatusPill status={status}/>
+                  <button type="button" className="icon-button" onClick={() => openEditGoal(goal)} aria-label={'Edit ' + goal.name} title="Edit goal"><Edit3 size={14}/></button>
+                  <button type="button" className="icon-button sg-delete-button sg-goal-delete-button" onClick={() => void handleDeleteGoal(goal)} aria-label={'Delete ' + goal.name} title={goal.contribution_count > 0 ? 'Delete its contributions first to preserve financial history' : 'Delete goal'} disabled={goal.contribution_count > 0}><Trash2 size={14}/></button>
+                </div>
               </div>
               <h3>{goal.name}</h3>
               {goal.notes && <p className="sg-goal-notes">{goal.notes}</p>}
@@ -267,7 +286,7 @@ export function SavingsGoalsPage() {
               <strong className="sg-activity-amount">{money(item.amount, item.currency)}</strong>
               <span className="sg-activity-php">{money(item.amount_php, 'PHP')}<small>1 {item.currency} = {item.exchange_rate_to_php.toLocaleString('en-PH')} PHP</small></span>
               <span className="sg-activity-notes">{item.notes || '—'}</span>
-              <div className="sg-activity-actions"><button className="icon-button" onClick={() => openEditContribution(item)} aria-label="Edit contribution"><Edit3 size={14}/></button><button className="icon-button sg-delete-button" onClick={() => void handleDeleteContribution(item)} aria-label="Delete contribution"><Trash2 size={14}/></button></div>
+              <div className="sg-activity-actions"><button className="icon-button" onClick={() => openEditContribution(item)} aria-label="Edit contribution"><Edit3 size={14}/></button><button type="button" className="icon-button sg-delete-button sg-contribution-delete-button" onClick={() => void handleDeleteContribution(item)} aria-label={'Delete contribution for ' + item.goal_name} title="Delete contribution"><Trash2 size={14}/></button></div>
             </div>)}
           </>}
         </div>}
@@ -280,10 +299,10 @@ export function SavingsGoalsPage() {
         <div className="sg-form-grid">
           <label>Target amount<input type="number" min="0.01" step="0.01" value={goalForm.targetAmount || ''} onChange={event => setGoalForm(value => ({ ...value, targetAmount: Number(event.target.value) }))} required/></label>
           <label>Currency<select disabled={!!editingGoal?.contribution_count} value={goalForm.currency} onChange={event => setGoalForm(value => ({ ...value, currency: event.target.value }))}>{CURRENCIES.map(currency => <option value={currency} key={currency}>{currency}</option>)}</select></label>
-          <label>Target date <span className="sg-optional">Optional</span><input type="date" value={goalForm.targetDate ?? ''} onChange={event => setGoalForm(value => ({ ...value, targetDate: event.target.value || null }))}/></label>
+          <label><span className="sg-label-heading">Target date <span className="sg-optional">Optional</span></span><input type="date" value={goalForm.targetDate ?? ''} onChange={event => setGoalForm(value => ({ ...value, targetDate: event.target.value || null }))}/></label>
           <label>Status<select value={goalForm.status} onChange={event => setGoalForm(value => ({ ...value, status: event.target.value as SavingsGoalInput['status'] }))}>{GOAL_STATUSES.map(status => <option value={status.value} key={status.value}>{status.label}</option>)}</select></label>
         </div>
-        <label>Notes <span className="sg-optional">Optional</span><textarea rows={3} value={goalForm.notes} onChange={event => setGoalForm(value => ({ ...value, notes: event.target.value }))} placeholder="What is this goal for?"/></label>
+        <label><span className="sg-label-heading">Notes <span className="sg-optional">Optional</span></span><textarea rows={3} value={goalForm.notes} onChange={event => setGoalForm(value => ({ ...value, notes: event.target.value }))} placeholder="What is this goal for?"/></label>
         {editingGoal?.contribution_count ? <p className="sg-form-note">This goal already has contributions. Its currency is locked so historical deposits remain comparable.</p> : null}
         {goalFormError && <p className="sg-form-error">{goalFormError}</p>}
         <div className="sg-modal-actions"><button type="button" className="button button-secondary" onClick={() => setGoalModalOpen(false)}>Cancel</button><button className="button button-primary" disabled={goalSaving}>{goalSaving ? 'Saving...' : editingGoal ? 'Save changes' : 'Create goal'}</button></div>
@@ -301,7 +320,7 @@ export function SavingsGoalsPage() {
           {selectedContributionGoal && selectedContributionGoal.currency !== 'PHP' && <label>Exchange rate to PHP<input type="number" min="0.00000001" step="0.00000001" value={contributionForm.exchangeRateToPhp} onChange={event => setContributionForm(value => ({ ...value, exchangeRateToPhp: Number(event.target.value) }))} required/></label>}
         </div>
         {selectedContributionGoal && <div className="sg-contribution-preview"><span>PHP equivalent at recorded rate</span><strong>{money(phpPreview, 'PHP')}</strong><small>1 {selectedContributionGoal.currency} = {effectiveContributionRate.toLocaleString('en-PH')} PHP</small></div>}
-        <label>Notes <span className="sg-optional">Optional</span><textarea rows={3} value={contributionForm.notes} onChange={event => setContributionForm(value => ({ ...value, notes: event.target.value }))} placeholder="Where did this contribution come from?"/></label>
+        <label><span className="sg-label-heading">Notes <span className="sg-optional">Optional</span></span><textarea rows={3} value={contributionForm.notes} onChange={event => setContributionForm(value => ({ ...value, notes: event.target.value }))} placeholder="Where did this contribution come from?"/></label>
         <p className="sg-form-note">The contribution currency must match the goal currency. Historical exchange rates are kept with each contribution.</p>
         {contributionFormError && <p className="sg-form-error">{contributionFormError}</p>}
         <div className="sg-modal-actions"><button type="button" className="button button-secondary" onClick={() => setContributionModalOpen(false)}>Cancel</button><button className="button button-primary" disabled={contributionSaving || !selectedContributionGoal}>{contributionSaving ? 'Saving...' : editingContribution ? 'Save changes' : 'Record contribution'}</button></div>

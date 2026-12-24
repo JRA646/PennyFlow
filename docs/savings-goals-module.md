@@ -7,11 +7,12 @@ The Savings Goals page replaces the `/savings` placeholder and uses the existing
 - Create and update savings goals with a name, target amount, currency, optional target date, status, and notes.
 - Show goal progress, remaining balance, target date, and an estimated monthly pace needed to meet the target.
 - Record, edit, and delete contributions.
+- Delete goals only when they have no linked contributions. Goals with contribution history must retain their history; remove contributions individually first or mark the goal as cancelled.
 - Derive each goal's saved balance from its contribution history; the saved amount is never manually edited.
 - Display contribution activity with the original currency amount, the PHP equivalent, the recorded exchange rate, date, and notes.
 - Summarize all contributions in PHP using each contribution's historical exchange-rate snapshot.
 - Filter and search goals by name, notes, currency, and status; search contribution activity.
-- Preserve history by changing a goal's status instead of hard-deleting it.
+- Preserve goal history by preventing deletion while contributions remain linked. A goal without contributions can be deleted; goals with contributions can be cancelled instead.
 
 ## Data sources
 
