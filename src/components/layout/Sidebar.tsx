@@ -11,7 +11,7 @@ const groups = [
     { label: 'Timesheet', path: '/timesheet', Icon: Clock3, hint: 'Hours and pay' },
     { label: 'Savings Goals', path: '/savings', Icon: PiggyBank, hint: 'Goals and progress' },
   ] },
-  { label: 'INSIGHTS', items: [{ label: 'Reports', path: '/reports', Icon: ChartNoAxesCombined, hint: 'Trends and analytics' }] },
+  { label: 'INSIGHTS', items: [{ label: 'Reports', path: '/reports', Icon: BarChart3, hint: 'Trends and analytics' }] },
   { label: 'PREFERENCES', items: [{ label: 'Settings', path: '/settings', Icon: Settings2, hint: 'Profile and preferences' }] },
 ]
 export function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate }: Props) {
