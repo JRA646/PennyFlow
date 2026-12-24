@@ -1,0 +1,32 @@
+.penny-tour{position:fixed;inset:0;z-index:10000;pointer-events:none;font-family:'DM Sans',sans-serif}
+.penny-tour-dimmer{position:fixed;z-index:1;pointer-events:auto;background:rgba(8,20,37,.68);backdrop-filter:blur(2px)}
+.penny-tour-spotlight{position:fixed;z-index:2;border:2px solid rgba(139,190,255,.95);border-radius:15px;background:rgba(65,133,224,.06);box-shadow:0 0 0 5px rgba(70,145,244,.2),0 0 34px rgba(74,151,255,.28);pointer-events:none;animation:penny-tour-pulse 2.1s ease-in-out infinite}
+.penny-tour-card{position:fixed;z-index:3;width:min(390px,calc(100vw - 32px));padding:21px 22px 18px;overflow:hidden;border:1px solid rgba(223,234,248,.95);border-radius:19px;background:#fff;box-shadow:0 25px 80px rgba(4,18,36,.32);pointer-events:auto;animation:penny-tour-card-in .28s cubic-bezier(.2,.8,.2,1) both}
+.penny-tour-card-top{display:flex;align-items:center;gap:9px}
+.penny-tour-mark{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;color:#fff;background:linear-gradient(145deg,#3789f3,#235fbc);box-shadow:0 5px 14px rgba(38,105,198,.24)}
+.penny-tour-step{color:#8292a7;font-size:9px;font-weight:800;letter-spacing:1px}
+.penny-tour-close{display:grid;place-items:center;width:31px;height:31px;margin-left:auto;border:0;border-radius:9px;color:#8292a5;background:transparent}
+.penny-tour-close:hover{color:#314b69;background:#f1f5fa}
+.penny-tour-progress{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:15px 0 17px}
+.penny-tour-progress span{height:4px;border-radius:10px;background:#e9eef5;transition:background .25s ease,transform .25s ease}
+.penny-tour-progress span.is-complete{background:linear-gradient(90deg,#347be2,#73aaf0)}
+.penny-tour-eyebrow{margin:0 0 7px;color:#3b7bd0;font-size:8px;font-weight:800;letter-spacing:1.4px}
+.penny-tour-card h2{margin:0;color:#1e3450;font:800 21px/1.22 'Manrope',sans-serif;letter-spacing:-.55px}
+.penny-tour-description{margin:9px 0 0;color:#77889d;font-size:11px;line-height:1.65}
+.penny-tour-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:19px;padding-top:14px;border-top:1px solid #edf1f6}
+.penny-tour-skip{padding:7px 0;border:0;color:#93a0af;background:transparent;font-size:9px;font-weight:700}
+.penny-tour-skip:hover{color:#506780}
+.penny-tour-actions{display:flex;align-items:center;gap:7px}
+.penny-tour-back,.penny-tour-next{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid #e3eaf2;border-radius:9px;color:#61758d;background:#fff;font-size:9px;font-weight:800;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.penny-tour-back:disabled{opacity:.4;cursor:not-allowed}
+.penny-tour-back:hover:not(:disabled){border-color:#cbd9eb;background:#f8fafd}
+.penny-tour-next{border-color:#2d70d6;color:#fff;background:linear-gradient(110deg,#347fe9,#2467c9);box-shadow:0 5px 13px rgba(39,111,213,.22)}
+.penny-tour-next:hover{transform:translateY(-1px);background:#205fbf}
+.penny-tour-sparkle{position:absolute;top:21px;right:61px;color:#a4bfe3;opacity:.6}
+.penny-tour-wait{position:fixed;top:50%;left:50%;z-index:4;display:flex;align-items:center;gap:10px;padding:13px 17px;transform:translate(-50%,-50%);border:1px solid #e4ebf4;border-radius:12px;color:#60758e;background:#fff;box-shadow:0 12px 34px rgba(4,18,36,.18);font-size:10px;pointer-events:auto}
+.penny-tour-spinner{width:15px;height:15px;border:2px solid #e4edf8;border-top-color:#3478e5;border-radius:50%;animation:penny-tour-spin .8s linear infinite}
+@keyframes penny-tour-pulse{0%,100%{box-shadow:0 0 0 4px rgba(70,145,244,.15),0 0 23px rgba(74,151,255,.18)}50%{box-shadow:0 0 0 8px rgba(70,145,244,.24),0 0 38px rgba(74,151,255,.34)}}
+@keyframes penny-tour-card-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes penny-tour-spin{to{transform:rotate(360deg)}}
+@media(max-width:620px){.penny-tour-card{width:calc(100vw - 28px);max-height:min(62vh,420px);overflow-y:auto;padding:18px 17px 15px;border-radius:17px}.penny-tour-card h2{font-size:19px}.penny-tour-description{font-size:10px}.penny-tour-footer{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.penny-tour *,.penny-tour *::before,.penny-tour *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
