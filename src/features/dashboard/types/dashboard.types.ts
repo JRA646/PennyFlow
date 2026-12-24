@@ -16,7 +16,7 @@ export interface RecentActivity {
   subtitle: string
   date: string
   amount: number
-  kind: 'income' | 'expense' | 'debt'
+  kind: 'income' | 'expense' | 'debt' | 'savings'
 }
 export interface DashboardOverview {
   income: number

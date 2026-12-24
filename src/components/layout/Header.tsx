@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, CalendarDays, ChevronDown, Command, LogOut, Search, Settings2, UserRound, CircleHelp, X } from 'lucide-react'
+import { Bell, CalendarDays, ChevronDown, Command, Menu, LogOut, Search, Settings2, UserRound, CircleHelp, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 
 interface HeaderProps { selectedMonth: string; onMonthChange: (month: string) => void; onMenuClick: () => void }
@@ -96,7 +96,7 @@ export function Header({ selectedMonth, onMonthChange, onMenuClick }: HeaderProp
   const monthLabel = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' }).format(new Date(`${selectedMonth}-01T00:00:00`))
 
   return <header className="topbar">
-    <div className="topbar-left"><button className="icon-button mobile-menu-button" onClick={onMenuClick} aria-label="Open navigation"><Command size={19}/></button><div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Overview</strong></div></div>
+    <div className="topbar-left"><button className="icon-button mobile-menu-button" onClick={onMenuClick} aria-label="Open navigation"><Menu size={19}/></button><div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Overview</strong></div></div>
     <div className="topbar-actions">
       <label className="period-control" title="Change dashboard month"><CalendarDays size={16}/><span>{monthLabel}</span><ChevronDown size={14}/><input aria-label="Select dashboard month" type="month" value={selectedMonth} onChange={event => onMonthChange(event.target.value)}/></label>
       <div className="header-popover-wrap">

@@ -34,14 +34,14 @@ export async function getDashboardOverview(selectedMonth: string): Promise<Dashb
       .select('debt_id, remaining_balance')
       .eq('user_id', userId),
     supabase.from('pf_debt_payments')
-      .select('id, total_amount, payment_date, pf_debts(creditor_name, debt_name)')
+      .select('id, total_amount, payment_date, pf_debts(creditor_name, debt_name), pf_debt_monthly_plans(minimum_due, due_date, month_start)')
       .gte('payment_date', selectedFrom).lt('payment_date', selectedTo)
       .order('payment_date', { ascending: false }),
     supabase.from('pf_timesheet_entries')
       .select('duration_minutes, earnings_php')
       .gte('work_date', selectedFrom).lt('work_date', selectedTo),
     supabase.from('pf_savings_contributions')
-      .select('amount_php, contribution_date')
+      .select('id, amount_php, contribution_date, pf_savings_goals(name)')
       .gte('contribution_date', selectedFrom).lt('contribution_date', selectedTo),
     supabase.from('pf_monthly_budgets')
       .select('id, category_id, planned_amount, pf_expense_categories(name, color)')
@@ -98,7 +98,12 @@ export async function getDashboardOverview(selectedMonth: string): Promise<Dashb
     }),
     ...(debtPaymentResult.data ?? []).map(row => {
       const debt = firstRelation(row.pf_debts)
-      return { id: `debt-${row.id}`, title: debt?.creditor_name ?? debt?.debt_name ?? 'Debt payment', subtitle: 'Debt repayment', date: row.payment_date, amount: -amount(row.total_amount), kind: 'debt' as const }
+      const plan = firstRelation(row.pf_debt_monthly_plans)
+      return { id: `debt-${row.id}`, title: debt?.creditor_name ?? debt?.debt_name ?? 'Debt payment', subtitle: plan ? 'Planned debt payment' : 'Debt repayment', date: row.payment_date, amount: -amount(row.total_amount), kind: 'debt' as const }
+    }),
+    ...(savingsResult.data ?? []).map(row => {
+      const goal = firstRelation(row.pf_savings_goals)
+      return { id: `saving-${row.id}`, title: goal?.name ?? 'Savings contribution', subtitle: 'Savings goal', date: row.contribution_date, amount: -amount(row.amount_php), kind: 'savings' as const }
     }),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
 

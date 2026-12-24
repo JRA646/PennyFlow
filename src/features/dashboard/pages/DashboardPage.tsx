@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import {
   Activity, ArrowDownLeft, ArrowUpRight, CalendarDays, Check, ChevronRight,
-  CircleDollarSign, Clock3, CreditCard, Plus, RefreshCw, TrendingUp, X,
+  CircleDollarSign, Clock3, CreditCard, PiggyBank, Plus, RefreshCw, TrendingUp, X,
 } from 'lucide-react'
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -139,7 +139,7 @@ export function DashboardPage() {
       <article className="panel transactions-panel">
         <div className="panel-heading"><div><h2>Recent activity</h2><p>Latest transactions for {monthLabel(selectedMonth)}</p></div><button className="subtle-action" onClick={() => navigate('/expenses')}>View activity <ChevronRight size={14}/></button></div>
         {loading ? <div className="empty-state">Loading activity...</div> : data?.recent.length ? <div className="transaction-list">{data.recent.map(item => <div className="transaction-row" key={item.id}>
-          <div className={`transaction-icon transaction-${item.kind}`}>{item.kind === 'income' ? <ArrowDownLeft size={17}/> : item.kind === 'debt' ? <CreditCard size={16}/> : <ArrowUpRight size={17}/>}</div>
+          <div className={`transaction-icon transaction-${item.kind}`}>{item.kind === 'income' ? <ArrowDownLeft size={17}/> : item.kind === 'debt' ? <CreditCard size={16}/> : item.kind === 'savings' ? <PiggyBank size={16}/> : <ArrowUpRight size={17}/>}</div>
           <div className="transaction-copy"><strong>{item.title}</strong><span>{item.subtitle} <i/> {dateLabel(item.date)}</span></div>
           <strong className={item.amount >= 0 ? 'amount-positive' : 'amount-negative'}>{item.amount >= 0 ? '+' : '−'}{exactMoney(Math.abs(item.amount))}</strong>
         </div>)}</div> : <div className="empty-state"><span className="empty-state-icon"><CircleDollarSign size={21}/></span><strong>No activity yet</strong><p>Transactions you add will appear here.</p><button className="text-action" onClick={() => setQuickAddOpen(true)}>Add your first transaction <ChevronRight size={14}/></button></div>}
