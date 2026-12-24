@@ -27,7 +27,7 @@ export async function getDashboardOverview(selectedMonth: string): Promise<Dashb
       .gte('received_date', from).lt('received_date', to)
       .order('received_date', { ascending: false }),
     supabase.from('pf_expense_transactions')
-      .select('id, amount_php, transaction_date, description, merchant, pf_expense_categories(name, color)')
+      .select('id, category_id, amount_php, transaction_date, description, merchant, pf_expense_categories(name, color)')
       .gte('transaction_date', from).lt('transaction_date', to)
       .order('transaction_date', { ascending: false }),
     supabase.from('pf_vw_debt_summary')
@@ -79,12 +79,12 @@ export async function getDashboardOverview(selectedMonth: string): Promise<Dashb
   const spentByCategory = new Map<string, number>()
   for (const row of selectedExpenses) {
     const category = firstRelation(row.pf_expense_categories)
-    if (category) spentByCategory.set(category.name, (spentByCategory.get(category.name) ?? 0) + amount(row.amount_php))
+    if (category && row.category_id) spentByCategory.set(row.category_id, (spentByCategory.get(row.category_id) ?? 0) + amount(row.amount_php))
   }
   const budgets: BudgetItem[] = (budgetResult.data ?? []).map(row => {
     const category = firstRelation(row.pf_expense_categories)
     const name = category?.name ?? 'Uncategorized'
-    return { id: row.id, name, color: category?.color ?? '#3478E5', planned: amount(row.planned_amount), spent: spentByCategory.get(name) ?? 0 }
+    return { id: row.id, name, color: category?.color ?? '#3478E5', planned: amount(row.planned_amount), spent: spentByCategory.get(row.category_id) ?? 0 }
   })
 
   const recent: RecentActivity[] = [

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CircleHelp, CreditCard, LayoutDashboard, PiggyBank, ReceiptText, Settings2, Sparkles, Wallet, Clock3, ChartNoAxesCombined } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CircleHelp, CreditCard, LayoutDashboard, PiggyBank, ReceiptText, Settings2, Sparkles, Wallet, Clock3, BarChart3 } from 'lucide-react'
 
 interface Props { collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onNavigate: () => void }
 const groups = [
