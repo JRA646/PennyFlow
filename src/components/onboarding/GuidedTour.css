@@ -258,3 +258,74 @@
 @media(prefers-reduced-motion:reduce) {
   .penny-npc-avatar,.penny-npc-antenna,.penny-npc-eyes,.penny-npc-conversation { animation:none!important; }
 }
+
+
+/* Step-by-step lessons, voice controls and Penny's pointing poses */
+.penny-tour-step-card {
+  width: min(500px,calc(100vw - 32px));
+  max-height: min(760px,calc(100dvh - 28px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.penny-tour-module-line {
+  display:flex; align-items:center; flex-wrap:wrap; gap:7px;
+  margin:-7px 0 15px; padding:8px 10px; border:1px solid #e8eef6;
+  border-radius:9px; background:#f8fafd;
+}
+.penny-tour-module-line>span,.penny-tour-module-line>small {
+  color:#91a1b4; font-size:7px; font-weight:800; letter-spacing:.85px;
+}
+.penny-tour-module-line>strong { color:#45617f; font-size:9px; font-weight:800; }
+.penny-tour-module-line>small { margin-left:auto; }
+.penny-tour-step-card .penny-npc-conversation { grid-template-columns:84px minmax(0,1fr); gap:14px; margin-bottom:14px; }
+.penny-tour-step-card .penny-npc-avatar { width:82px; height:80px; }
+.penny-npc-idle-arm { opacity:1; transition:opacity .2s ease; }
+.penny-npc-point-arm { opacity:0; stroke:#347bd0; stroke-width:6; transform:scale(.62); transform-origin:73px 63px; transition:opacity .2s ease; }
+.penny-npc-avatar.is-pointing .penny-npc-idle-arm,.penny-npc-avatar.is-speaking .penny-npc-idle-arm { opacity:0; }
+.penny-npc-avatar.is-pointing .penny-npc-point-arm { opacity:1; transform:scale(1); animation:penny-npc-point 480ms cubic-bezier(.2,.8,.2,1) both; }
+.penny-npc-avatar.is-speaking .penny-npc-point-arm { opacity:.35; transform:scale(.8); }
+.penny-npc-avatar.is-speaking .penny-npc-mouth { transform-origin:center; animation:penny-npc-talk 260ms ease-in-out infinite alternate; }
+.penny-npc-avatar.is-celebrating .penny-npc-point-arm { opacity:1; transform:rotate(-15deg) scale(.92); transform-origin:73px 63px; animation:penny-npc-wave 720ms ease-in-out 2; }
+.penny-tour-step-card .penny-npc-bubble { min-height:76px; padding:11px 12px; }
+.penny-tour-step-card .penny-npc-bubble p { font-size:9px; line-height:1.6; }
+.penny-tour-step-card .penny-tour-content { padding-top:1px; border-top:1px solid #edf1f6; }
+.penny-tour-step-card .penny-tour-eyebrow { margin-top:13px; }
+.penny-tour-step-card .penny-tour-card h2 { font-size:20px; line-height:1.28; }
+.penny-npc-sample-card { margin-top:12px; padding:12px 13px; border:1px solid #dce9f8; border-radius:11px; background:linear-gradient(125deg,#f6faff,#eef5ff); animation:penny-tour-copy-in .22s ease both; }
+.penny-npc-sample-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
+.penny-npc-sample-heading span { display:inline-flex; align-items:center; gap:6px; color:#4779b4; font-size:7px; font-weight:800; letter-spacing:.9px; }
+.penny-npc-sample-heading small { color:#9aabc0; font-size:7px; font-weight:800; letter-spacing:.7px; }
+.penny-npc-sample-card>p { margin:0; color:#536e8d; font-size:9px; line-height:1.6; }
+.penny-npc-sample-note { display:block; margin-top:7px; color:#8b9cb0; font-size:7px; line-height:1.5; }
+.penny-npc-interactive-panel { margin-top:12px; padding:11px 12px 9px; border:1px solid #e8eef5; border-radius:11px; background:#fbfcfe; }
+.penny-npc-panel-heading { display:flex; align-items:center; gap:6px; margin-bottom:8px; color:#8496ab; font-size:7px; font-weight:800; letter-spacing:.95px; }
+.penny-npc-panel-heading svg { color:#5289ce; }
+.penny-npc-question-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+.penny-npc-question-buttons button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:31px; padding:0 9px; border:1px solid #e0e9f4; border-radius:8px; color:#6b819a; background:#fff; font:700 8px 'DM Sans',sans-serif; transition:border-color .18s ease,background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
+.penny-npc-question-buttons button:hover:not(:disabled) { transform:translateY(-1px); border-color:#bdd4f0; color:#356fae; background:#f4f8ff; }
+.penny-npc-question-buttons button.active { border-color:#bcd3f0; color:#2e6db7; background:#edf5ff; box-shadow:inset 0 0 0 1px rgba(75,133,205,.06); }
+.penny-npc-question-buttons button:disabled { opacity:.5; cursor:not-allowed; }
+.penny-npc-question-buttons .penny-npc-voice-button { border-color:#d9e8fa; color:#2f6eb9; background:#f5f9ff; }
+.penny-npc-question-buttons .penny-npc-voice-button.is-speaking { border-color:#f1d8d5; color:#b65d54; background:#fff7f6; }
+.penny-npc-voice-note { margin:7px 0 0; color:#9aa8b8; font-size:7px; line-height:1.45; }
+.penny-tour-step-card .penny-tour-footer { margin-top:14px; padding-top:13px; }
+.penny-tour-step-card .penny-tour-next { min-width:92px; }
+.penny-tour-footer-hint { display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:9px; color:#9aa8b8; font-size:7px; }
+.penny-tour-footer-hint .penny-tour-key { width:16px; height:16px; border-radius:4px; font-size:9px; }
+.penny-tour-footer-hint small { margin-left:3px; font-size:7px; }
+@keyframes penny-npc-point { 0%{opacity:0;transform:scale(.58)} 72%{opacity:1;transform:scale(1.09)} 100%{opacity:1;transform:scale(1)} }
+@keyframes penny-npc-talk { from{transform:scaleY(.65)} to{transform:scaleY(1.5)} }
+@keyframes penny-npc-wave { 0%,100%{transform:rotate(-8deg) scale(.9)} 50%{transform:rotate(18deg) scale(1.08)} }
+@media(max-width:620px) {
+  .penny-tour-step-card { width:calc(100vw - 24px); max-height:calc(100dvh - 20px); padding:16px 14px 13px; }
+  .penny-tour-step-card .penny-npc-conversation { grid-template-columns:60px minmax(0,1fr); gap:8px; }
+  .penny-tour-step-card .penny-npc-avatar { width:58px; height:58px; }
+  .penny-tour-step-card .penny-npc-bubble p { font-size:8px; }
+  .penny-tour-step-card .penny-tour-card h2 { font-size:18px; }
+  .penny-npc-question-buttons button { flex:1 1 auto; }
+  .penny-tour-step-card .penny-tour-footer { align-items:center; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .penny-npc-point-arm,.penny-npc-mouth,.penny-npc-avatar.is-celebrating .penny-npc-point-arm { animation:none!important; }
+}
