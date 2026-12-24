@@ -7,7 +7,7 @@ interface Props { open: boolean; onClose: () => void }
 interface TourStep { id: string; path: string; target: string; module: string; eyebrow: string; title: string; description: string; sample: string; why: string }
 type NpcReply = 'intro' | 'example' | 'why'
 type NpcPose = 'idle' | 'pointing' | 'speaking' | 'celebrating'
-type NpcPose = 'idle' | 'pointing' | 'speaking' | 'celebrating'
+
 const STORAGE_KEY = 'pennyflow:onboarding:v1'
 const STEPS: TourStep[] = [
   {
