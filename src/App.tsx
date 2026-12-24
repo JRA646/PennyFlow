@@ -10,7 +10,7 @@ import { TimesheetPage } from './features/timesheet/pages/TimesheetPage'
 import { ReportsPage } from './features/reports/pages/ReportsPage'
 import { SavingsGoalsPage } from './features/savings/pages/SavingsGoalsPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
-import { PlaceholderPage } from './features/shared/PlaceholderPage'
+import { SettingsPage } from './features/settings/pages/SettingsPage'
 
 export default function App() {
   return <Routes>
@@ -23,7 +23,7 @@ export default function App() {
       <Route path="timesheet" element={<TimesheetPage/>}/>
       <Route path="savings" element={<SavingsGoalsPage/>}/>
       <Route path="reports" element={<ReportsPage/>}/>
-      <Route path="settings" element={<PlaceholderPage title="Settings"/>}/>
+      <Route path="settings" element={<SettingsPage/>}/>
       <Route path="*" element={<Navigate to="/" replace/>}/>
     </Route>
   </Routes>

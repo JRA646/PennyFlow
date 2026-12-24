@@ -47,6 +47,7 @@ npm run lint
 - features/debts: debt accounts, monthly plans, payments and balances
 - features/timesheet: job/client profiles, per-job hourly rates, multiple job entries per date, hour/minute duration entry, leave/rest-day tracking and earnings estimates by currency
 - features/reports: date-filtered cross-module reporting, financial trends, breakdowns, budget comparisons and CSV export
+- features/settings: account profile, regional preferences and password management
 - features/savings: goal management, contribution ledger, progress calculations and historical PHP conversions
 - features/shared: shared placeholder page
 - lib/supabase.ts: typed Supabase client
@@ -75,8 +76,8 @@ See docs/database-relationships.md for the relationship map.
 
 ## Current implementation
 
-Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; job-aware timesheet with multiple jobs per day, separate hour/minute entry, rate snapshots, leave/rest-day handling and estimated earnings; savings goals with contribution history, progress tracking and currency-aware summaries; Reports & Analytics with cross-module date ranges, cash-flow trends, category/source breakdowns, budget comparisons, debt/savings/timesheet reporting, CSV export and print.
+Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; job-aware timesheet with multiple jobs per day, separate hour/minute entry, rate snapshots, leave/rest-day handling and estimated earnings; savings goals with contribution history, progress tracking and currency-aware summaries; Reports & Analytics with cross-module date ranges, cash-flow trends, category/source breakdowns, budget comparisons, debt/savings/timesheet reporting, CSV export and print; account settings for profile, currency/time-zone/date preferences and password management.
 
-Settings still renders a shared placeholder. The notification panel reads outstanding planned debt payments. Dashboard historical cash flow is derived from real income and expense rows.
+The notification panel reads outstanding planned debt payments. Dashboard historical cash flow is derived from real income and expense rows.
 
-See docs/income-module.md, docs/expenses-budget-module.md, docs/debt-center-module.md, docs/timesheet-module.md and docs/savings-goals-module.md for feature details.
+See docs/income-module.md, docs/expenses-budget-module.md, docs/debt-center-module.md, docs/timesheet-module.md, docs/savings-goals-module.md, docs/reports-module.md and docs/settings-module.md for feature details.

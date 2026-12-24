@@ -44,8 +44,13 @@ export function Header({ selectedMonth, onMonthChange, onMenuClick }: HeaderProp
         avatar: row?.avatar_url ?? '',
       })
     }
+    const handleProfileUpdated = () => { void loadProfile() }
     void loadProfile()
-    return () => { active = false }
+    window.addEventListener('pennyflow:profile-updated', handleProfileUpdated)
+    return () => {
+      active = false
+      window.removeEventListener('pennyflow:profile-updated', handleProfileUpdated)
+    }
   }, [])
 
   useEffect(() => {
