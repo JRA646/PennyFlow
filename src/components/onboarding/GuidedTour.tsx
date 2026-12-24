@@ -492,6 +492,15 @@ export function GuidedTour({ open, onClose }: Props) {
   const sideHeight = spotlight?.height ?? 0
   const bottomTop = spotlight?.bottom ?? window.innerHeight
   const bottomHeight = spotlight ? Math.max(0, window.innerHeight - bottomTop) : 0
+  const pointerAboveTarget = spotlight ? spotlight.top >= 64 : true
+  const pointerLeft = spotlight
+    ? Math.max(8, Math.min(spotlight.left + (spotlight.right - spotlight.left) / 2 - 42, window.innerWidth - 92))
+    : 8
+  const pointerTop = spotlight
+    ? pointerAboveTarget
+      ? Math.max(8, spotlight.top - 54)
+      : Math.min(window.innerHeight - 62, spotlight.bottom + 8)
+    : 8
 
   return <div className="penny-tour" aria-live="polite">
     {!spotlight ? <div className="penny-tour-wait"><span className="penny-tour-spinner"/>Preparing your tour...</div> : <>
@@ -500,6 +509,16 @@ export function GuidedTour({ open, onClose }: Props) {
       <div className="penny-tour-dimmer penny-tour-right" style={{ top: sideTop, left: spotlight.right, width: Math.max(0, window.innerWidth - spotlight.right), height: sideHeight }}/>
       <div className="penny-tour-dimmer penny-tour-bottom" style={{ top: bottomTop, left: 0, width: '100%', height: bottomHeight }}/>
       <div className="penny-tour-spotlight" style={{ top: spotlight.top, left: spotlight.left, width: spotlight.right - spotlight.left, height: spotlight.bottom - spotlight.top }}/>
+      <div
+        key={stepIndex}
+        className={'penny-tour-pointer ' + (pointerAboveTarget ? 'is-above' : 'is-below')}
+        style={{ top: pointerTop, left: pointerLeft }}
+        role="img"
+        aria-label="Animated pointer showing the current tour target"
+      >
+        <span className="penny-tour-pointer-label">LOOK HERE</span>
+        <span className="penny-tour-pointer-hand" aria-hidden="true">{pointerAboveTarget ? '👇' : '👆'}</span>
+      </div>
     </>}
     <section
       ref={cardRef} className="penny-tour-card penny-tour-npc-card penny-tour-step-card" role="dialog" aria-modal="true" aria-labelledby="penny-tour-title"
