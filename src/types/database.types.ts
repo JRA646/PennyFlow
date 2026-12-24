@@ -3625,6 +3625,7 @@ export type Database = {
           exchange_rate_to_php: number
           hourly_rate: number
           id: string
+          job_id: string | null
           notes: string | null
           rate_currency: string
           status: string
@@ -3641,6 +3642,7 @@ export type Database = {
           exchange_rate_to_php?: number
           hourly_rate?: number
           id?: string
+          job_id?: string | null
           notes?: string | null
           rate_currency?: string
           status?: string
@@ -3656,12 +3658,61 @@ export type Database = {
           exchange_rate_to_php?: number
           hourly_rate?: number
           id?: string
+          job_id?: string | null
           notes?: string | null
           rate_currency?: string
           status?: string
           updated_at?: string
           user_id?: string
           work_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pf_timesheet_entries_job_fk"
+            columns: ["user_id", "job_id"]
+            isOneToOne: false
+            referencedRelation: "pf_timesheet_jobs"
+            referencedColumns: ["user_id", "id"]
+          },
+        ]
+      }
+      pf_timesheet_jobs: {
+        Row: {
+          created_at: string
+          exchange_rate_to_php: number
+          hourly_rate: number
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          rate_currency: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exchange_rate_to_php?: number
+          hourly_rate?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          rate_currency?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exchange_rate_to_php?: number
+          hourly_rate?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          rate_currency?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

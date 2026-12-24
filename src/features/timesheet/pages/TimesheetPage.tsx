@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
-  CalendarDays, CheckCircle2, Clock3, Edit3, FileClock, Plus, RefreshCw,
-  Search, Trash2, Wallet, X,
+  BriefcaseBusiness, CalendarDays, CheckCircle2, Clock3, Edit3, FileClock,
+  Plus, RefreshCw, Search, Settings2, ToggleLeft, ToggleRight, Trash2, Wallet, X,
 } from 'lucide-react'
 import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import type { LayoutContext } from '../../../components/layout/AppLayout'
 import {
-  createTimesheetEntry, deleteTimesheetEntry, getTimesheetOverview, updateTimesheetEntry,
+  createTimesheetEntry, createTimesheetJob, deleteTimesheetEntry,
+  getTimesheetOverview, setTimesheetJobActive, updateTimesheetEntry, updateTimesheetJob,
 } from '../services/timesheetService'
 import type {
-  TimesheetEntry, TimesheetEntryInput, TimesheetOverview, TimesheetStatus,
+  TimesheetEntry, TimesheetEntryInput, TimesheetJob, TimesheetJobInput,
+  TimesheetOverview, TimesheetStatus,
 } from '../types/timesheet.types'
 import './TimesheetPage.css'
 
@@ -26,11 +28,11 @@ const today = () => {
   const date = new Date()
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
-const dateForMonth = (month: string) => month === today().slice(0, 7) ? today() : month + '-01'
 const lastDateOfMonth = (month: string) => {
   const parts = month.split('-').map(Number)
   return [parts[0], String(parts[1]).padStart(2, '0'), String(new Date(parts[0], parts[1], 0).getDate()).padStart(2, '0')].join('-')
 }
+const dateForMonth = (month: string) => month === today().slice(0, 7) ? today() : month + '-01'
 const monthTitle = (month: string) => new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' }).format(new Date(month + '-01T00:00:00'))
 const dateTitle = (value: string) => new Intl.DateTimeFormat('en-PH', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value + 'T00:00:00'))
 const peso = (value: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(value)
@@ -39,23 +41,31 @@ const currencyMoney = (value: number, currency: string) => {
   catch { return currency + ' ' + value.toLocaleString('en-PH', { maximumFractionDigits: 2 }) }
 }
 const statusLabel = (status: string) => STATUS_OPTIONS.find(item => item.value === status)?.label ?? status
-const hoursLabel = (minutes: number) => {
+const durationLabel = (minutes: number) => {
   const hours = Math.floor(minutes / 60)
   const remaining = minutes % 60
-  return hours + 'h' + (remaining ? ' ' + remaining + 'm' : '')
+  return hours + 'h ' + String(remaining).padStart(2, '0') + 'm'
 }
-interface FormState {
+interface EntryFormState {
   workDate: string
+  jobId: string
   status: TimesheetStatus
   hours: string
+  minutes: string
+  notes: string
+}
+interface JobFormState {
+  name: string
   hourlyRate: string
   rateCurrency: string
   exchangeRateToPhp: string
   notes: string
 }
-const emptyForm = (month: string): FormState => ({
-  workDate: dateForMonth(month), status: 'work', hours: '8', hourlyRate: '0',
-  rateCurrency: 'PHP', exchangeRateToPhp: '1', notes: '',
+const emptyEntryForm = (month: string, jobId = ''): EntryFormState => ({
+  workDate: dateForMonth(month), jobId, status: 'work', hours: '8', minutes: '0', notes: '',
+})
+const emptyJobForm = (): JobFormState => ({
+  name: '', hourlyRate: '', rateCurrency: 'PHP', exchangeRateToPhp: '1', notes: '',
 })
 function MetricCard({ title, helper, tone, icon, children }: {
   title: string; helper: string; tone: string; icon: ReactNode; children: ReactNode
@@ -65,11 +75,11 @@ function MetricCard({ title, helper, tone, icon, children }: {
     <p>{title}</p>{children}<small>{helper}</small>
   </article>
 }
-function ModalShell({ title, description, onClose, children }: {
-  title: string; description: string; onClose: () => void; children: ReactNode
+function ModalShell({ title, description, onClose, children, small = false }: {
+  title: string; description: string; onClose: () => void; children: ReactNode; small?: boolean
 }) {
   return <div className="timesheet-modal-overlay" role="presentation">
-    <section className="timesheet-modal" role="dialog" aria-modal="true" aria-label={title}>
+    <section className={'timesheet-modal' + (small ? ' timesheet-modal-small' : '')} role="dialog" aria-modal="true" aria-label={title}>
       <div className="timesheet-modal-heading"><div><h2>{title}</h2><p>{description}</p></div>
         <button type="button" className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={17}/></button>
       </div>
@@ -86,13 +96,22 @@ export function TimesheetPage() {
   const [error, setError] = useState('')
   const [mutationError, setMutationError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
+  const [activeTab, setActiveTab] = useState<'daily' | 'settings'>('daily')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
-  const [modalOpen, setModalOpen] = useState(false)
+  const [jobFilter, setJobFilter] = useState('all')
+
+  const [entryModalOpen, setEntryModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<TimesheetEntry | null>(null)
-  const [form, setForm] = useState<FormState>(() => emptyForm(selectedMonth))
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState('')
+  const [entryForm, setEntryForm] = useState<EntryFormState>(() => emptyEntryForm(selectedMonth))
+  const [entrySaving, setEntrySaving] = useState(false)
+  const [entryError, setEntryError] = useState('')
+
+  const [jobModalOpen, setJobModalOpen] = useState(false)
+  const [editingJob, setEditingJob] = useState<TimesheetJob | null>(null)
+  const [jobForm, setJobForm] = useState<JobFormState>(emptyJobForm)
+  const [jobSaving, setJobSaving] = useState(false)
+  const [jobError, setJobError] = useState('')
 
   const load = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
@@ -108,71 +127,148 @@ export function TimesheetPage() {
     const term = search.trim().toLowerCase()
     return (data?.entries ?? []).filter(entry => {
       const matchesStatus = statusFilter === 'all' || entry.status === statusFilter
-      const haystack = [entry.work_date, entry.status, entry.notes, entry.rate_currency].filter(Boolean).join(' ').toLowerCase()
-      return matchesStatus && (!term || haystack.includes(term))
+      const matchesJob = jobFilter === 'all' || entry.job_id === jobFilter
+      const haystack = [entry.work_date, entry.status, entry.notes, entry.rate_currency, entry.job_name].filter(Boolean).join(' ').toLowerCase()
+      return matchesStatus && matchesJob && (!term || haystack.includes(term))
     })
-  }, [data, search, statusFilter])
+  }, [data, search, statusFilter, jobFilter])
 
-  const previewHours = form.status === 'work' ? Math.max(0, Number(form.hours) || 0) : 0
-  const previewNative = previewHours * Math.max(0, Number(form.hourlyRate) || 0)
-  const previewPhp = previewNative * Math.max(0, Number(form.exchangeRateToPhp) || 0)
+  const selectedJob = data?.jobs.find(job => job.id === entryForm.jobId) ?? null
+  const useHistoricalRate = Boolean(editingEntry && editingEntry.job_id === entryForm.jobId)
+  const effectiveHourlyRate = useHistoricalRate ? (editingEntry?.hourly_rate ?? 0) : (selectedJob?.hourly_rate ?? 0)
+  const effectiveCurrency = useHistoricalRate ? (editingEntry?.rate_currency ?? 'PHP') : (selectedJob?.rate_currency ?? 'PHP')
+  const effectiveFx = useHistoricalRate ? (editingEntry?.exchange_rate_to_php ?? 1) : (selectedJob?.exchange_rate_to_php ?? 1)
+  const durationPreviewMinutes = entryForm.status === 'work'
+    ? Math.max(0, Number(entryForm.hours) || 0) * 60 + Math.max(0, Number(entryForm.minutes) || 0)
+    : 0
+  const previewNative = durationPreviewMinutes / 60 * effectiveHourlyRate
+  const previewPhp = previewNative * effectiveFx
   const monthLabel = monthTitle(selectedMonth)
 
-  const openNew = () => {
-    setEditingEntry(null); setForm(emptyForm(selectedMonth)); setFormError(''); setMutationError(''); setModalOpen(true)
+  const openNewEntry = () => {
+    const firstActive = data?.jobs.find(job => job.is_active)
+    setEditingEntry(null)
+    setEntryForm(emptyEntryForm(selectedMonth, firstActive?.id ?? ''))
+    setEntryError('')
+    setMutationError('')
+    setActiveTab('daily')
+    setEntryModalOpen(true)
   }
-  const openEdit = (entry: TimesheetEntry) => {
+  const openEditEntry = (entry: TimesheetEntry) => {
     setEditingEntry(entry)
-    setForm({
-      workDate: entry.work_date, status: entry.status,
-      hours: (entry.duration_minutes / 60).toString(),
-      hourlyRate: entry.hourly_rate.toString(),
-      rateCurrency: entry.rate_currency,
-      exchangeRateToPhp: entry.exchange_rate_to_php.toString(),
+    setEntryForm({
+      workDate: entry.work_date,
+      jobId: entry.job_id ?? '',
+      status: entry.status,
+      hours: String(Math.floor(entry.duration_minutes / 60)),
+      minutes: String(entry.duration_minutes % 60),
       notes: entry.notes ?? '',
     })
-    setFormError(''); setMutationError(''); setModalOpen(true)
+    setEntryError('')
+    setMutationError('')
+    setEntryModalOpen(true)
   }
   const handleStatusChange = (status: TimesheetStatus) => {
-    setForm(current => status === 'work'
-      ? { ...current, status, hours: current.hours === '0' ? '8' : current.hours }
-      : { ...current, status, hours: '0', hourlyRate: '0', rateCurrency: 'PHP', exchangeRateToPhp: '1' })
+    setEntryForm(current => status === 'work'
+      ? { ...current, status, hours: current.hours === '0' && current.minutes === '0' ? '8' : current.hours }
+      : { ...current, status, hours: '0', minutes: '0' })
   }
-  const handleCurrencyChange = (rateCurrency: string) => {
-    setForm(current => ({ ...current, rateCurrency, exchangeRateToPhp: rateCurrency === 'PHP' ? '1' : '' }))
-  }
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setFormError(''); setSaving(true)
+  const handleEntrySubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setEntryError('')
+    setEntrySaving(true)
     const input: TimesheetEntryInput = {
-      workDate: form.workDate,
-      status: form.status,
-      durationMinutes: form.status === 'work' ? Math.round(Number(form.hours) * 60) : 0,
-      hourlyRate: form.status === 'work' ? Number(form.hourlyRate) : 0,
-      rateCurrency: form.status === 'work' ? form.rateCurrency : 'PHP',
-      exchangeRateToPhp: form.status === 'work' ? Number(form.exchangeRateToPhp) : 1,
-      notes: form.notes,
+      jobId: entryForm.jobId,
+      workDate: entryForm.workDate,
+      status: entryForm.status,
+      hours: Number(entryForm.hours),
+      minutes: Number(entryForm.minutes),
+      notes: entryForm.notes,
     }
     try {
       if (editingEntry) await updateTimesheetEntry(editingEntry.id, input)
       else await createTimesheetEntry(input)
-      setModalOpen(false); setRefreshKey(value => value + 1)
+      setEntryModalOpen(false)
+      setRefreshKey(value => value + 1)
     } catch (cause) {
-      setFormError(cause instanceof Error ? cause.message : 'Unable to save timesheet entry.')
-    } finally { setSaving(false) }
+      setEntryError(cause instanceof Error ? cause.message : 'Unable to save timesheet entry.')
+    } finally {
+      setEntrySaving(false)
+    }
   }
-  const handleDelete = async (entry: TimesheetEntry) => {
-    if (!window.confirm('Delete the timesheet entry for ' + dateTitle(entry.work_date) + '? This cannot be undone.')) return
+  const handleDeleteEntry = async (entry: TimesheetEntry) => {
+    if (!window.confirm('Delete the ' + entry.job_name + ' entry for ' + dateTitle(entry.work_date) + '? This cannot be undone.')) return
     setMutationError('')
     try { await deleteTimesheetEntry(entry.id); setRefreshKey(value => value + 1) }
     catch (cause) { setMutationError(cause instanceof Error ? cause.message : 'Unable to delete timesheet entry.') }
   }
 
+  const openNewJob = () => {
+    setEditingJob(null)
+    setJobForm(emptyJobForm())
+    setJobError('')
+    setMutationError('')
+    setJobModalOpen(true)
+  }
+  const openEditJob = (job: TimesheetJob) => {
+    setEditingJob(job)
+    setJobForm({
+      name: job.name,
+      hourlyRate: String(job.hourly_rate),
+      rateCurrency: job.rate_currency,
+      exchangeRateToPhp: String(job.exchange_rate_to_php),
+      notes: job.notes ?? '',
+    })
+    setJobError('')
+    setMutationError('')
+    setJobModalOpen(true)
+  }
+  const handleJobCurrencyChange = (rateCurrency: string) => {
+    setJobForm(current => ({
+      ...current,
+      rateCurrency,
+      exchangeRateToPhp: rateCurrency === 'PHP' ? '1' : '',
+    }))
+  }
+  const handleJobSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setJobSaving(true)
+    setJobError('')
+    const input: TimesheetJobInput = {
+      name: jobForm.name,
+      hourlyRate: Number(jobForm.hourlyRate),
+      rateCurrency: jobForm.rateCurrency,
+      exchangeRateToPhp: Number(jobForm.exchangeRateToPhp),
+      notes: jobForm.notes,
+    }
+    try {
+      if (editingJob) await updateTimesheetJob(editingJob.id, input)
+      else await createTimesheetJob(input)
+      setJobModalOpen(false)
+      setRefreshKey(value => value + 1)
+    } catch (cause) {
+      setJobError(cause instanceof Error ? cause.message : 'Unable to save job settings.')
+    } finally {
+      setJobSaving(false)
+    }
+  }
+  const toggleJobActive = async (job: TimesheetJob) => {
+    setMutationError('')
+    try {
+      await setTimesheetJobActive(job.id, !job.is_active)
+      setRefreshKey(value => value + 1)
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : 'Unable to update job status.')
+    }
+  }
+
   return <div className="page-content timesheet-page">
     <div className="page-heading timesheet-heading">
-      <div><p className="eyebrow">MONEY MANAGEMENT</p><h1>Timesheet</h1><p className="page-description">Track your daily hours and estimate earnings from your recorded work.</p></div>
+      <div><p className="eyebrow">MONEY MANAGEMENT</p><h1>Timesheet</h1><p className="page-description">Track work for each client or job, using the hourly rate saved in its settings.</p></div>
       <div className="timesheet-heading-actions">
         <button className="button button-secondary" onClick={() => void load(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''}/>{refreshing ? 'Refreshing' : 'Refresh'}</button>
-        <button className="button button-primary" onClick={openNew}><Plus size={16}/> Record a day</button>
+        <button className="button button-secondary" onClick={() => setActiveTab('settings')}><Settings2 size={14}/> Configure jobs</button>
+        <button className="button button-primary" onClick={openNewEntry} disabled={!data?.activeJobCount}><Plus size={16}/> Record hours</button>
       </div>
     </div>
 
@@ -180,16 +276,16 @@ export function TimesheetPage() {
     {mutationError && <div className="alert alert-error"><span>{mutationError}</span><button onClick={() => setMutationError('')} aria-label="Dismiss error"><X size={14}/></button></div>}
 
     <section className="timesheet-metric-grid">
-      <MetricCard title="Hours worked" helper="Total recorded work duration" tone="timesheet-blue" icon={<Clock3 size={19}/>}>
+      <MetricCard title="Hours worked" helper="Combined hours across all jobs" tone="timesheet-blue" icon={<Clock3 size={19}/>}>
         <strong className="timesheet-metric-number">{loading ? '—' : (data?.monthHours ?? 0).toLocaleString('en-PH', { maximumFractionDigits: 2 }) + 'h'}</strong>
       </MetricCard>
-      <MetricCard title="Estimated earnings" helper="Converted using each entry's PHP exchange rate" tone="timesheet-green" icon={<Wallet size={19}/>}>
+      <MetricCard title="Estimated earnings" helper="PHP equivalent using each entry's saved rate" tone="timesheet-green" icon={<Wallet size={19}/>}>
         <strong className="timesheet-metric-number">{loading ? '—' : peso(data?.monthEarningsPhp ?? 0)}</strong>
       </MetricCard>
-      <MetricCard title="Work days" helper="Days marked with work status" tone="timesheet-violet" icon={<CheckCircle2 size={19}/>}>
+      <MetricCard title="Work days" helper="Distinct calendar days with work entries" tone="timesheet-violet" icon={<CheckCircle2 size={19}/>}>
         <strong className="timesheet-metric-number">{loading ? '—' : String(data?.workDays ?? 0)}</strong>
       </MetricCard>
-      <MetricCard title="Leave & rest days" helper="Tracked separately from work hours" tone="timesheet-orange" icon={<CalendarDays size={19}/>}>
+      <MetricCard title="Leave & rest days" helper="Distinct dates tracked as leave or rest" tone="timesheet-orange" icon={<CalendarDays size={19}/>}>
         <strong className="timesheet-metric-number">{loading ? '—' : String((data?.leaveDays ?? 0) + (data?.restDays ?? 0))}</strong>
         <span className="timesheet-metric-subvalue">{loading ? '' : (data?.leaveDays ?? 0) + ' leave · ' + (data?.restDays ?? 0) + ' rest days'}</span>
       </MetricCard>
@@ -216,59 +312,103 @@ export function TimesheetPage() {
         <div className="timesheet-panel-heading"><div><p className="eyebrow">EARNINGS BREAKDOWN</p><h2>By rate currency</h2><p>Native-currency earnings for {monthLabel}</p></div><span className="timesheet-panel-icon timesheet-panel-icon-green"><Wallet size={17}/></span></div>
         {loading ? <div className="timesheet-currency-empty">Loading earnings...</div> : data?.nativeEarningsByCurrency.length ? <div className="timesheet-currency-list">
           {data.nativeEarningsByCurrency.map(item => <div className="timesheet-currency-row" key={item.currency}><span className="timesheet-currency-code">{item.currency}</span><strong>{currencyMoney(item.amount, item.currency)}</strong></div>)}
-        </div> : <div className="timesheet-currency-empty"><span><Wallet size={20}/></span><strong>No earnings recorded</strong><p>Work entries with a non-zero hourly rate will appear here.</p></div>}
-        <div className="timesheet-pay-note"><CheckCircle2 size={14}/><span>PHP equivalent is calculated per entry using its stored exchange rate. No currencies are added together.</span></div>
+        </div> : <div className="timesheet-currency-empty"><span><Wallet size={20}/></span><strong>No earnings recorded</strong><p>Work entries with saved hourly rates will appear here.</p></div>}
+        <div className="timesheet-pay-note"><CheckCircle2 size={14}/><span>Each entry keeps the hourly rate and exchange rate that applied when it was recorded. Updating a job's settings changes future entries only.</span></div>
       </article>
     </section>
 
-    <section className="panel timesheet-records-panel">
-      <div className="timesheet-records-heading">
-        <div><p className="eyebrow">DAILY RECORDS</p><h2>{monthLabel} timesheet</h2><p>One entry per calendar date. Edit an existing day to correct its details.</p></div>
-        <span className="timesheet-record-count">{data?.entries.length ?? 0} entries</span>
+    <section className="panel timesheet-workspace">
+      <div className="timesheet-workspace-heading">
+        <div><p className="eyebrow">TIMESHEET WORKSPACE</p><h2>{activeTab === 'daily' ? monthLabel + ' daily records' : 'Job and rate settings'}</h2><p>{activeTab === 'daily' ? 'A separate record can be added for each job on the same date.' : 'Set up one profile for each role, client, or freelance contract.'}</p></div>
+        <span className="timesheet-month-context"><CalendarDays size={14}/>{monthLabel}</span>
       </div>
-      <div className="timesheet-toolbar">
-        <label className="timesheet-search"><Search size={15}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search date, status, or notes..."/></label>
-        <label className="timesheet-filter"><span>Status</span><select value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{STATUS_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <div className="timesheet-tabs" role="tablist" aria-label="Timesheet sections">
+        <button role="tab" aria-selected={activeTab === 'daily'} className={activeTab === 'daily' ? 'active' : ''} onClick={() => setActiveTab('daily')}><FileClock size={14}/> Daily records <span>{data?.entries.length ?? 0}</span></button>
+        <button role="tab" aria-selected={activeTab === 'settings'} className={activeTab === 'settings' ? 'active' : ''} onClick={() => setActiveTab('settings')}><BriefcaseBusiness size={14}/> Job settings <span>{data?.activeJobCount ?? 0}</span></button>
       </div>
-      {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading timesheet entries...</div> : <div className="timesheet-table-wrap">
-        <table className="timesheet-table">
-          <thead><tr><th>Work date</th><th>Status</th><th>Duration</th><th>Hourly rate</th><th>Estimated earnings</th><th>Notes</th><th aria-label="Actions"/></tr></thead>
-          <tbody>
-            {visibleEntries.map(entry => <tr key={entry.id}>
-              <td><strong>{dateTitle(entry.work_date)}</strong></td>
-              <td><span className={'timesheet-status timesheet-status-' + entry.status}>{statusLabel(entry.status)}</span></td>
-              <td className="timesheet-duration">{entry.duration_minutes ? hoursLabel(entry.duration_minutes) : '—'}</td>
-              <td>{entry.status === 'work' ? currencyMoney(entry.hourly_rate, entry.rate_currency) + '/hr' : '—'}</td>
-              <td><strong className="timesheet-earnings">{entry.earnings_native && entry.earnings_native > 0 ? currencyMoney(entry.earnings_native, entry.rate_currency) : '—'}</strong>{entry.earnings_php && entry.earnings_php > 0 && entry.rate_currency !== 'PHP' && <small className="timesheet-php-subline">{peso(entry.earnings_php)}</small>}</td>
-              <td className="timesheet-notes">{entry.notes || '—'}</td>
-              <td><div className="timesheet-row-actions"><button className="icon-button" onClick={() => openEdit(entry)} aria-label={'Edit ' + entry.work_date}><Edit3 size={14}/></button><button className="icon-button timesheet-delete" onClick={() => void handleDelete(entry)} aria-label={'Delete ' + entry.work_date}><Trash2 size={14}/></button></div></td>
-            </tr>)}
-            {!visibleEntries.length && <tr><td colSpan={7}><div className="timesheet-empty"><span><FileClock size={21}/></span><strong>{data?.entries.length ? 'No matching entries' : 'No timesheet entries yet'}</strong><p>{data?.entries.length ? 'Try another search or status filter.' : 'Record your first work day, leave day, or rest day.'}</p>{!data?.entries.length && <button className="button button-primary" onClick={openNew}><Plus size={14}/> Record a day</button>}</div></td></tr>}
-          </tbody>
-        </table>
+
+      {activeTab === 'daily' ? <>
+        <div className="timesheet-toolbar">
+          <label className="timesheet-search"><Search size={15}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search job, date, or notes..."/></label>
+          <label className="timesheet-filter"><span>Job</span><select value={jobFilter} onChange={event => setJobFilter(event.target.value)}><option value="all">All jobs</option>{(data?.jobs ?? []).map(job => <option key={job.id} value={job.id}>{job.name}{job.is_active ? '' : ' (inactive)'}</option>)}</select></label>
+          <label className="timesheet-filter"><span>Status</span><select value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{STATUS_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+        </div>
+        {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading timesheet entries...</div> : <div className="timesheet-table-wrap">
+          <table className="timesheet-table">
+            <thead><tr><th>Work date</th><th>Job / client</th><th>Status</th><th>Worked</th><th>Rate / hour</th><th>Estimated earnings</th><th>Notes</th><th aria-label="Actions"/></tr></thead>
+            <tbody>
+              {visibleEntries.map(entry => <tr key={entry.id}>
+                <td><strong>{dateTitle(entry.work_date)}</strong></td>
+                <td><span className="timesheet-job-cell">{entry.job_name}</span></td>
+                <td><span className={'timesheet-status timesheet-status-' + entry.status}>{statusLabel(entry.status)}</span></td>
+                <td className="timesheet-duration">{entry.duration_minutes ? durationLabel(entry.duration_minutes) : '—'}</td>
+                <td>{entry.status === 'work' ? currencyMoney(entry.hourly_rate, entry.rate_currency) + '/hr' : '—'}</td>
+                <td><strong className="timesheet-earnings">{entry.earnings_native && entry.earnings_native > 0 ? currencyMoney(entry.earnings_native, entry.rate_currency) : '—'}</strong>{entry.earnings_php && entry.earnings_php > 0 && entry.rate_currency !== 'PHP' && <small className="timesheet-php-subline">{peso(entry.earnings_php)}</small>}</td>
+                <td className="timesheet-notes">{entry.notes || '—'}</td>
+                <td><div className="timesheet-row-actions"><button className="icon-button" onClick={() => openEditEntry(entry)} aria-label={'Edit ' + entry.job_name + ' ' + entry.work_date}><Edit3 size={14}/></button><button className="icon-button timesheet-delete" onClick={() => void handleDeleteEntry(entry)} aria-label={'Delete ' + entry.job_name + ' ' + entry.work_date}><Trash2 size={14}/></button></div></td>
+              </tr>)}
+              {!visibleEntries.length && <tr><td colSpan={8}><div className="timesheet-empty"><span><FileClock size={21}/></span><strong>{data?.entries.length ? 'No matching entries' : 'No timesheet entries yet'}</strong><p>{data?.entries.length ? 'Try another search or filter.' : 'Create a job profile first, then record your hours.'}</p>{!data?.entries.length && <button className="button button-primary" onClick={() => setActiveTab('settings')}><Settings2 size={14}/> Configure your first job</button>}</div></td></tr>}
+            </tbody>
+          </table>
+        </div>}
+      </> : <div className="timesheet-job-settings">
+        <div className="timesheet-settings-intro"><div><strong>Separate settings for each job</strong><p>For example, create one profile for Existco and another for freelance work. Each daily entry stores a snapshot of the selected job's rate.</p></div><button className="button button-primary" onClick={openNewJob}><Plus size={15}/> Add job</button></div>
+        {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading job settings...</div> : data?.jobs.length ? <div className="timesheet-job-grid">
+          {data.jobs.map(job => <article className={'timesheet-job-card' + (!job.is_active ? ' is-inactive' : '')} key={job.id}>
+            <div className="timesheet-job-card-top"><span className="timesheet-job-icon"><BriefcaseBusiness size={17}/></span><span className={'timesheet-job-status ' + (job.is_active ? 'is-active' : '')}>{job.is_active ? 'Active' : 'Inactive'}</span></div>
+            <h3>{job.name}</h3>
+            <p className="timesheet-job-rate">{currencyMoney(job.hourly_rate, job.rate_currency)}<small> / hour</small></p>
+            {job.rate_currency !== 'PHP' && <p className="timesheet-job-fx">FX to PHP: 1 {job.rate_currency} = {job.exchange_rate_to_php.toLocaleString('en-PH', { maximumFractionDigits: 8 })} PHP</p>}
+            {job.notes && <p className="timesheet-job-notes">{job.notes}</p>}
+            <div className="timesheet-job-actions"><button className="button button-secondary button-compact" onClick={() => openEditJob(job)}><Edit3 size={13}/> Edit rate</button><button className="timesheet-job-toggle" onClick={() => void toggleJobActive(job)}>{job.is_active ? <><ToggleRight size={17}/> Deactivate</> : <><ToggleLeft size={17}/> Activate</>}</button></div>
+          </article>)}
+        </div> : <div className="timesheet-empty timesheet-empty-jobs"><span><BriefcaseBusiness size={21}/></span><strong>No job profiles configured</strong><p>Create job profiles for each role or client, and save the hourly rate you want used for new entries.</p><button className="button button-primary" onClick={openNewJob}><Plus size={14}/> Add your first job</button></div>}
       </div>}
     </section>
 
-    {modalOpen && <ModalShell title={editingEntry ? 'Edit timesheet entry' : 'Record a day'} description="Record the daily duration and pay rate used to estimate earnings." onClose={() => setModalOpen(false)}>
-      <form className="timesheet-form" onSubmit={handleSubmit}>
-        <div className="timesheet-form-grid">
-          <label>Work date<input required type="date" min={selectedMonth + '-01'} max={lastDateOfMonth(selectedMonth)} value={form.workDate} onChange={event => setForm(current => ({ ...current, workDate: event.target.value }))}/></label>
-          <label>Day status<select value={form.status} onChange={event => handleStatusChange(event.target.value as TimesheetStatus)}>{STATUS_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+    {entryModalOpen && <ModalShell title={editingEntry ? 'Edit timesheet entry' : 'Record worked hours'} description="Choose the job, then enter the time worked as hours and minutes." onClose={() => setEntryModalOpen(false)}>
+      <form className="timesheet-form" onSubmit={handleEntrySubmit}>
+        <label>Job / client<select required value={entryForm.jobId} onChange={event => setEntryForm(current => ({ ...current, jobId: event.target.value }))}><option value="">Select a job</option>{(data?.jobs ?? []).filter(job => job.is_active || job.id === entryForm.jobId).map(job => <option value={job.id} key={job.id}>{job.name}{job.is_active ? '' : ' (inactive)'}</option>)}</select></label>
+        <div className="timesheet-job-rate-preview">
+          <span><BriefcaseBusiness size={14}/>{selectedJob?.name ?? 'Select a job'}</span>
+          <strong>{selectedJob ? currencyMoney(effectiveHourlyRate, effectiveCurrency) + ' / hour' : 'No rate selected'}</strong>
+          {selectedJob && effectiveCurrency !== 'PHP' && <small>PHP equivalent rate: {peso(effectiveHourlyRate * effectiveFx)} / hour</small>}
+          {useHistoricalRate && <small>This entry keeps the rate saved when it was originally recorded. Job settings changes apply to future entries.</small>}
         </div>
-        {form.status === 'work' ? <>
-          <div className="timesheet-form-grid">
-            <label>Hours worked<input required type="number" min="0" max="24" step="0.01" value={form.hours} onChange={event => setForm(current => ({ ...current, hours: event.target.value }))}/><small>Enter total daily hours as a decimal. Maximum 24 hours.</small></label>
-            <label>Hourly rate<input required type="number" min="0" step="0.0001" value={form.hourlyRate} onChange={event => setForm(current => ({ ...current, hourlyRate: event.target.value }))}/></label>
+        <div className="timesheet-form-grid">
+          <label>Work date<input required type="date" min={selectedMonth + '-01'} max={lastDateOfMonth(selectedMonth)} value={entryForm.workDate} onChange={event => setEntryForm(current => ({ ...current, workDate: event.target.value }))}/></label>
+          <label>Day status<select value={entryForm.status} onChange={event => handleStatusChange(event.target.value as TimesheetStatus)}>{STATUS_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+        </div>
+        {entryForm.status === 'work' ? <>
+          <div className="timesheet-worked-time">
+            <div className="timesheet-worked-time-heading"><strong>Worked time</strong><span>Enter hours and minutes separately</span></div>
+            <div className="timesheet-time-inputs">
+              <label><input required type="number" min="0" max="24" step="1" inputMode="numeric" value={entryForm.hours} onChange={event => setEntryForm(current => ({ ...current, hours: event.target.value }))}/><span>Hours</span></label>
+              <b>:</b>
+              <label><input required type="number" min="0" max="59" step="1" inputMode="numeric" value={entryForm.minutes} onChange={event => setEntryForm(current => ({ ...current, minutes: event.target.value }))}/><span>Minutes</span></label>
+            </div>
+            <small className="timesheet-duration-hint">Example: 7 hours and 30 minutes = 7:30. Maximum 24 hours per job per day.</small>
           </div>
-          <div className="timesheet-form-grid">
-            <label>Rate currency<select value={form.rateCurrency} onChange={event => handleCurrencyChange(event.target.value)}>{CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select></label>
-            <label>Exchange rate to PHP<input required type="number" min="0.00000001" step="0.00000001" value={form.exchangeRateToPhp} disabled={form.rateCurrency === 'PHP'} onChange={event => setForm(current => ({ ...current, exchangeRateToPhp: event.target.value }))}/><small>{form.rateCurrency === 'PHP' ? 'PHP rate is fixed at 1.' : 'Enter the historical PHP value of one ' + form.rateCurrency + '.'}</small></label>
-          </div>
-          <div className="timesheet-earnings-preview"><span>Estimated earnings</span><div><strong>{currencyMoney(previewNative, form.rateCurrency)}</strong><small>{peso(previewPhp)} PHP equivalent</small></div></div>
-        </> : <div className="timesheet-status-note"><CalendarDays size={16}/><span>{form.status === 'leave' ? 'Leave day' : 'Rest day'} is recorded with zero work minutes and does not calculate earnings under the current database rules.</span></div>}
-        <label>Notes <span className="timesheet-optional">Optional</span><textarea rows={3} maxLength={1000} value={form.notes} onChange={event => setForm(current => ({ ...current, notes: event.target.value }))} placeholder="Project, shift notes, or leave details"/></label>
-        {formError && <p className="timesheet-form-error">{formError}</p>}
-        <div className="timesheet-modal-actions"><button type="button" className="button button-secondary" onClick={() => setModalOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={saving}>{saving ? 'Saving...' : editingEntry ? 'Save changes' : 'Save entry'}</button></div>
+          <div className="timesheet-earnings-preview"><span>Estimated earnings</span><div><strong>{selectedJob ? currencyMoney(previewNative, effectiveCurrency) : '—'}</strong><small>{selectedJob ? peso(previewPhp) + ' PHP equivalent' : 'Choose a job to calculate earnings'}</small></div></div>
+        </> : <div className="timesheet-status-note"><CalendarDays size={16}/><span>{entryForm.status === 'leave' ? 'Leave day' : 'Rest day'} will be saved against the selected job with zero worked hours and no calculated earnings.</span></div>}
+        <label>Notes <span className="timesheet-optional">Optional</span><textarea rows={3} maxLength={1000} value={entryForm.notes} onChange={event => setEntryForm(current => ({ ...current, notes: event.target.value }))} placeholder="Project, client, shift, or leave details"/></label>
+        {entryError && <p className="timesheet-form-error">{entryError}</p>}
+        <div className="timesheet-modal-actions"><button type="button" className="button button-secondary" onClick={() => setEntryModalOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={entrySaving || !entryForm.jobId}>{entrySaving ? 'Saving...' : editingEntry ? 'Save changes' : 'Save entry'}</button></div>
+      </form>
+    </ModalShell>}
+
+    {jobModalOpen && <ModalShell title={editingJob ? 'Edit job settings' : 'Add job profile'} description="Set the hourly rate and currency used when you record future work for this job." onClose={() => setJobModalOpen(false)} small>
+      <form className="timesheet-form" onSubmit={handleJobSubmit}>
+        <label>Job or client name<input required maxLength={100} value={jobForm.name} onChange={event => setJobForm(current => ({ ...current, name: event.target.value }))} placeholder="e.g. Existco, Freelance client"/></label>
+        <div className="timesheet-form-grid">
+          <label>Hourly rate<input required type="number" min="0" step="0.0001" value={jobForm.hourlyRate} onChange={event => setJobForm(current => ({ ...current, hourlyRate: event.target.value }))} placeholder="Enter your rate"/></label>
+          <label>Rate currency<select value={jobForm.rateCurrency} onChange={event => handleJobCurrencyChange(event.target.value)}>{CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select></label>
+        </div>
+        <label>Exchange rate to PHP<input required type="number" min="0.00000001" step="0.00000001" value={jobForm.exchangeRateToPhp} disabled={jobForm.rateCurrency === 'PHP'} onChange={event => setJobForm(current => ({ ...current, exchangeRateToPhp: event.target.value }))}/><small>{jobForm.rateCurrency === 'PHP' ? 'PHP is fixed at 1.0.' : 'Enter the PHP value of one ' + jobForm.rateCurrency + '. This is saved with new time entries as the FX snapshot.'}</small></label>
+        <label>Notes <span className="timesheet-optional">Optional</span><textarea rows={3} maxLength={1000} value={jobForm.notes} onChange={event => setJobForm(current => ({ ...current, notes: event.target.value }))} placeholder="Role, contract, pay schedule, or other notes"/></label>
+        {editingJob && <p className="timesheet-form-note">Changing this rate affects future entries only. Previously recorded entries keep their original rate and exchange-rate snapshot.</p>}
+        {jobError && <p className="timesheet-form-error">{jobError}</p>}
+        <div className="timesheet-modal-actions"><button type="button" className="button button-secondary" onClick={() => setJobModalOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={jobSaving}>{jobSaving ? 'Saving...' : editingJob ? 'Save job settings' : 'Create job'}</button></div>
       </form>
     </ModalShell>}
   </div>

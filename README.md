@@ -45,7 +45,7 @@ npm run lint
 - features/expenses/services: user-scoped expense and budget queries/CRUD
 - features/expenses/types: expenses domain contracts and view models
 - features/debts: debt accounts, monthly plans, payments and balances
-- features/timesheet: daily work, leave and rest-day records with earnings estimates
+- features/timesheet: job/client profiles, per-job hourly rates, multi-job daily records and earnings estimates
 - features/shared: shared placeholder page
 - lib/supabase.ts: typed Supabase client
 - types/database.types.ts: generated live database types
@@ -73,7 +73,7 @@ See docs/database-relationships.md for the relationship map.
 
 ## Current implementation
 
-Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; timesheet daily records, leave/rest-day tracking and estimated earnings by currency.
+Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; timesheet job profiles with per-job hourly rates, multiple job entries per date, hour/minute duration entry, leave/rest-day tracking and estimated earnings by currency.
 
 Savings Goals, Reports and Settings still render shared placeholders. The notification panel reads outstanding planned debt payments. Dashboard historical cash flow is derived from real income and expense rows.
 

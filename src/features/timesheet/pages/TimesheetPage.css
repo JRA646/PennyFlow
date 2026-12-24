@@ -93,3 +93,66 @@
 @media(max-width:1120px){.timesheet-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.timesheet-analytics-grid{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}}
 @media(max-width:900px){.timesheet-heading{align-items:flex-start;flex-direction:column}.timesheet-heading-actions{width:100%}.timesheet-heading-actions .button{flex:1}.timesheet-analytics-grid{grid-template-columns:1fr}}
 @media(max-width:620px){.timesheet-metric-grid{gap:9px}.timesheet-metric{padding:12px}.timesheet-metric-period{font-size:6px}.timesheet-metric-number{font-size:17px}.timesheet-analytics-grid{gap:10px}.timesheet-chart-panel,.timesheet-pay-panel{padding:14px 13px}.timesheet-records-heading{align-items:flex-start;padding:15px 13px 12px}.timesheet-toolbar{align-items:stretch;flex-direction:column;padding:0 13px 11px}.timesheet-search{width:100%}.timesheet-filter{justify-content:space-between}.timesheet-filter select{flex:1}.timesheet-table th:first-child,.timesheet-table td:first-child{padding-left:13px}.timesheet-modal{padding:17px}.timesheet-form-grid{grid-template-columns:1fr}}
+
+
+/* Per-job settings and multiple entries per date */
+.timesheet-workspace{overflow:hidden;padding:0}
+.timesheet-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 21px 15px}
+.timesheet-workspace-heading .eyebrow{margin:0 0 6px}
+.timesheet-workspace-heading h2{margin:0;color:#25364d;font:800 16px 'Manrope',sans-serif;letter-spacing:-.35px}
+.timesheet-workspace-heading p:last-child{margin:5px 0 0;color:#929eae;font-size:8px}
+.timesheet-month-context{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #e9edf3;border-radius:8px;color:#65768c;background:#fbfcfe;font-size:9px;font-weight:700;white-space:nowrap}
+.timesheet-tabs{display:flex;gap:5px;padding:0 21px;border-bottom:1px solid #edf0f5}
+.timesheet-tabs button{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 12px;border:0;border-bottom:2px solid transparent;color:#8794a6;background:transparent;font-size:9px;font-weight:700}
+.timesheet-tabs button:hover{color:#425978}.timesheet-tabs button.active{border-bottom-color:#2875e5;color:#286bcb}
+.timesheet-tabs button span{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;color:#72839a;background:#f0f3f8;font-size:8px}
+.timesheet-tabs button.active span{color:#276bca;background:#e9f2ff}
+.timesheet-job-cell{display:inline-block;max-width:180px;overflow:hidden;color:#526b88;font-size:8px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.timesheet-job-settings{padding:16px 21px 21px}
+.timesheet-settings-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:12px;border:1px solid #e7eef7;border-radius:10px;background:#f8fbff}
+.timesheet-settings-intro strong{color:#4a607c;font-size:9px}
+.timesheet-settings-intro p{max-width:570px;margin:4px 0 0;color:#8b9aaf;font-size:8px;line-height:1.5}
+.timesheet-job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.timesheet-job-card{min-width:0;padding:15px;border:1px solid #e9edf3;border-radius:11px;background:#fff}
+.timesheet-job-card.is-inactive{background:#fbfcfd}
+.timesheet-job-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timesheet-job-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:#3979cf;background:#edf4ff}
+.timesheet-job-status{padding:5px 8px;border-radius:20px;color:#7c8999;background:#f0f2f5;font-size:7px;font-weight:800}
+.timesheet-job-status.is-active{color:#16845f;background:#e8f7f0}
+.timesheet-job-card h3{margin:13px 0 6px;color:#2b3d55;font:800 13px 'Manrope',sans-serif}
+.timesheet-job-rate{margin:0;color:#24374f;font-size:18px;font-weight:800;letter-spacing:-.4px}
+.timesheet-job-rate small{color:#8795a7;font-size:8px;font-weight:600;letter-spacing:0}
+.timesheet-job-fx,.timesheet-job-notes{margin:5px 0 0;color:#91a0b2;font-size:8px;line-height:1.5}
+.timesheet-job-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:15px;padding-top:11px;border-top:1px solid #eff2f6}
+.timesheet-job-toggle{display:flex;align-items:center;gap:5px;border:0;color:#7d8ba0;background:transparent;font-size:8px;font-weight:800}
+.timesheet-job-toggle svg{color:#6c8fb8}
+.timesheet-empty-jobs{min-height:210px}
+.timesheet-modal-small{width:min(100%,470px)}
+.timesheet-job-rate-preview{display:flex;align-items:flex-start;flex-direction:column;gap:5px;padding:11px 12px;border:1px solid #e8f0fb;border-radius:9px;color:#6f8199;background:#f7faff}
+.timesheet-job-rate-preview>span{display:flex;align-items:center;gap:6px;color:#7388a2;font-size:8px;font-weight:800}
+.timesheet-job-rate-preview>strong{color:#2f5f9f;font-size:13px}
+.timesheet-job-rate-preview>small{color:#8b9bb0;font-size:7px;line-height:1.4}
+.timesheet-worked-time{padding:12px;border:1px solid #e7edf5;border-radius:10px;background:#fbfcfe}
+.timesheet-worked-time-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timesheet-worked-time-heading strong{color:#4b607a;font-size:9px}
+.timesheet-worked-time-heading span{color:#98a4b3;font-size:7px}
+.timesheet-time-inputs{display:flex;align-items:center;gap:10px;margin-top:10px}
+.timesheet-time-inputs label{display:flex;align-items:center;gap:8px}
+.timesheet-time-inputs label input{width:90px!important;min-height:48px!important;padding:0 8px!important;text-align:center;font-size:18px!important;font-weight:800!important}
+.timesheet-time-inputs label span{color:#77889e;font-size:8px;font-weight:700}
+.timesheet-time-inputs>b{color:#9aa7b7;font-size:20px}
+.timesheet-duration-hint{display:block;margin-top:8px;color:#97a4b4;font-size:7px;line-height:1.4}
+.timesheet-form-note{margin:0;color:#909cad;font-size:8px;line-height:1.5}
+@media(max-width:620px){
+ .timesheet-workspace-heading{align-items:flex-start;padding:16px 13px 13px}
+ .timesheet-month-context{font-size:8px}
+ .timesheet-tabs{padding:0 8px;gap:0}
+ .timesheet-tabs button{flex:1;justify-content:center;gap:5px;padding-inline:5px;font-size:8px}
+ .timesheet-tabs button span{min-width:17px;height:17px}
+ .timesheet-job-settings{padding:13px}
+ .timesheet-settings-intro{align-items:stretch;flex-direction:column}
+ .timesheet-settings-intro .button{width:100%}
+ .timesheet-job-grid{grid-template-columns:1fr}
+ .timesheet-time-inputs label input{width:80px!important}
+ .timesheet-worked-time-heading{align-items:flex-start;flex-direction:column}
+}
