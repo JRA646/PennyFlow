@@ -127,21 +127,30 @@ export function GuidedTour({ open, onClose }: Props) {
       style={spotlight ? { top: cardPosition.top, left: cardPosition.left, visibility: 'visible' } : { visibility: 'hidden' }}
     >
       <div className="penny-tour-card-top">
-        <span className="penny-tour-mark"><Compass size={16}/></span>
-        <span className="penny-tour-step">STEP {stepIndex + 1} OF {STEPS.length}</span>
+        <div className="penny-tour-brand">
+          <span className="penny-tour-mark"><Compass size={17}/></span>
+          <span className="penny-tour-brand-copy"><strong>PENNYFLOW</strong><small>PRODUCT TOUR</small></span>
+        </div>
+        <span className="penny-tour-step">STEP {String(stepIndex + 1).padStart(2, '0')} <i/> {String(STEPS.length).padStart(2, '0')}</span>
         <button type="button" className="penny-tour-close" onClick={skip} aria-label="Close tour"><X size={17}/></button>
       </div>
-      <div className="penny-tour-progress" aria-label={`Step ${stepIndex + 1} of ${STEPS.length}`}>
-        {STEPS.map((item, index) => <span key={item.path + item.eyebrow} className={index <= stepIndex ? 'is-complete' : ''}/>)}
+      <div className="penny-tour-progress-wrap">
+        <div className="penny-tour-progress" role="progressbar" aria-label="Tour progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((stepIndex + 1) / STEPS.length * 100)}>
+          <span style={{ width: ((stepIndex + 1) / STEPS.length * 100) + '%' }}/>
+        </div>
+        <span className="penny-tour-progress-value">{Math.round((stepIndex + 1) / STEPS.length * 100)}%</span>
       </div>
-      <p className="penny-tour-eyebrow">{step.eyebrow}</p>
-      <h2 id="penny-tour-title">{step.title}</h2>
-      <p className="penny-tour-description">{step.description}</p>
+      <div className="penny-tour-content" key={stepIndex}>
+        <p className="penny-tour-eyebrow">{step.eyebrow}</p>
+        <h2 id="penny-tour-title">{step.title}</h2>
+        <p className="penny-tour-description">{step.description}</p>
+      </div>
       <div className="penny-tour-footer">
-        <button type="button" className="penny-tour-skip" onClick={skip}>Skip tour</button>
+        <div className="penny-tour-footer-note"><span className="penny-tour-key">←</span><span className="penny-tour-key">→</span><small>Navigate</small></div>
         <div className="penny-tour-actions">
+          <button type="button" className="penny-tour-skip" onClick={skip}>Exit tour</button>
           <button type="button" className="penny-tour-back" onClick={() => setStepIndex(index => Math.max(0, index - 1))} disabled={stepIndex === 0}><ArrowLeft size={14}/> Back</button>
-          <button type="button" className="penny-tour-next" onClick={next}>{stepIndex === STEPS.length - 1 ? <><Check size={14}/> Finish</> : <>Next <ArrowRight size={14}/></>}</button>
+          <button type="button" className="penny-tour-next" onClick={next}>{stepIndex === STEPS.length - 1 ? <>Complete tour <Check size={14}/></> : <>Continue <ArrowRight size={14}/></>}</button>
         </div>
       </div>
       <span className="penny-tour-sparkle"><Sparkles size={15}/></span>

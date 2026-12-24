@@ -1479,3 +1479,97 @@
 }
 .sidebar-help-card .sidebar-tour-link:hover { color: #fff; }
 .sidebar-help-card .sidebar-tour-link svg:last-child { margin-left: auto; }
+
+
+/* Professional sidebar onboarding card */
+.sidebar-help-card {
+  padding: 14px 13px;
+  border: 1px solid rgba(114,151,190,.22);
+  border-radius: 14px;
+  background: linear-gradient(150deg,#203d5d 0%,#172f49 100%);
+  box-shadow: 0 7px 18px rgba(5,19,35,.12);
+}
+.sidebar-help-card .help-card-top { margin-bottom: 11px; }
+.sidebar-help-card .help-card-top span {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  color: #c8e0ff;
+  background: rgba(95,150,217,.2);
+}
+.sidebar-help-card .help-card-top small {
+  color: #9bbbe0;
+  font-size: 8px;
+  letter-spacing: 1.15px;
+}
+.sidebar-help-card > strong {
+  color: #f5f8fc;
+  font: 800 12px 'Manrope',sans-serif;
+}
+.sidebar-help-card > p {
+  margin: 6px 0 12px;
+  color: #aebed0;
+  font-size: 9px;
+  line-height: 1.55;
+}
+.sidebar-help-card .sidebar-tour-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 43px;
+  margin: 0 0 9px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(110deg,#347fe9,#2869c7);
+  box-shadow: 0 4px 12px rgba(5,22,45,.18);
+  text-align: left;
+  transition: transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.sidebar-help-card .sidebar-tour-link:hover {
+  transform: translateY(-1px);
+  color: #fff;
+  filter: brightness(1.06);
+  box-shadow: 0 7px 16px rgba(5,22,45,.24);
+}
+.sidebar-tour-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 8px;
+  color: #fff;
+  background: rgba(255,255,255,.17);
+}
+.sidebar-tour-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+.sidebar-help-card .sidebar-tour-copy strong {
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+.sidebar-help-card .sidebar-tour-copy small {
+  color: rgba(255,255,255,.75);
+  font-size: 7px;
+  font-weight: 600;
+}
+.sidebar-help-card .sidebar-tour-link > svg:last-child { color: rgba(255,255,255,.85); }
+.sidebar-help-card > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px 0;
+  color: #a9c9ed;
+  font-size: 9px;
+  font-weight: 700;
+}
+.sidebar-help-card > a:hover { color: #fff; }
+.sidebar-help-card > a svg:last-child { margin-left: auto; }
