@@ -28,7 +28,6 @@ const GROUPS: { value: ExpenseCategoryGroup; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 const CURRENCIES = ['PHP', 'USD', 'AUD', 'EUR', 'GBP', 'SGD', 'CAD', 'JPY']
-const PALETTE = ['#3478E5', '#16A37A', '#E5A34D', '#8B76D2', '#DB7C87', '#269CB4', '#70849B']
 const today = () => {
   const date = new Date()
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
