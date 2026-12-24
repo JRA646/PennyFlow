@@ -1,10 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Compass, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Compass, Lightbulb, MessageCircle, Sparkles, X } from 'lucide-react'
 import './GuidedTour.css'
 
 interface Props { open: boolean; onClose: () => void }
 interface TourStep { path: string; target: string; eyebrow: string; title: string; description: string }
+type NpcReply = 'intro' | 'example' | 'why'
+const NPC_EXAMPLES = [
+  'Use this as your money home base. As you record income, spending, savings, and debts, the overview connects the different pieces.',
+  'Choose a month in the top bar, compare income with expenses, then use recent activity and budgets to understand what changed.',
+  'Create sources such as “Primary employment” and “Freelance”. Record each payment against its source and the date received.',
+  'Create categories such as Housing, Groceries, Transport, and Utilities. Set a monthly budget, then record each transaction.',
+  'Add a debt with its opening balance and interest rate. Create a monthly plan, then record principal, interest, and fees separately.',
+  'Create a job profile with its actual hourly rate and currency. Record the date and hours worked to calculate an earnings estimate.',
+  'Create an Emergency Fund goal with a target amount and optional date. Record each deposit as a contribution to update progress.',
+  'Choose a date range, review cash flow and activity, then export or print a report for review outside PennyFlow.',
+  'Update your display name, preferred base currency, timezone, date format, or account password.',
+]
+const NPC_WHY = [
+  'A clear starting point helps you understand your current position before making money decisions. You can set up the rest gradually.',
+  'Reviewing one month at a time helps you notice unusual spending, track progress, and build a consistent routine.',
+  'Separating income streams shows which sources support your budget and how dependable each stream is.',
+  'A budget only works when actual spending is recorded consistently. Categories show where adjustments may matter most.',
+  'Separating principal from interest and fees helps you see whether a payment is reducing the amount you owe.',
+  'Consistent time records help you review working hours and expected pay. Estimated earnings are not received income.',
+  'Contribution history gives you a reliable record and lets PennyFlow calculate saved balances instead of relying on manually entered totals.',
+  'Reports connect activity across modules so you can identify trends and make decisions from recorded information.',
+  'Accurate preferences make the workspace easier to understand. Your base-currency preference does not rewrite historical transactions.',
+]
 const STORAGE_KEY = 'pennyflow:onboarding:v1'
 const STEPS: TourStep[] = [
   { path: '/', target: '.dashboard-page .dashboard-heading', eyebrow: 'WELCOME TO PENNYFLOW', title: 'Your money, in one clear view.', description: 'This is your starting point. PennyFlow brings your income, spending, debt, savings, and work records together so you can understand the full picture.' },
@@ -22,18 +45,48 @@ function saveTourState(value: string) {
   try { window.localStorage.setItem(STORAGE_KEY, value) } catch { /* Storage may be unavailable. */ }
 }
 
+function PennyAvatar() {
+  return <div className="penny-npc-avatar" role="img" aria-label="Penny, your PennyFlow guide">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="penny-orbit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e5f1ff"/><stop offset="1" stopColor="#b9d7ff"/></linearGradient>
+        <linearGradient id="penny-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#438fe9"/><stop offset="1" stopColor="#225cae"/></linearGradient>
+        <linearGradient id="penny-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#304e70"/><stop offset="1" stopColor="#1a3453"/></linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="46" fill="url(#penny-orbit)"/>
+      <path d="M20 86c3-15 15-23 30-23s27 8 30 23" fill="url(#penny-body)"/>
+      <path d="M40 65l10 10 10-10" fill="#f4f8ff"/>
+      <rect x="45" y="13" width="10" height="12" rx="5" fill="#347bd0"/>
+      <circle cx="50" cy="12" r="5" fill="#8bc7ff" className="penny-npc-antenna"/>
+      <rect x="15" y="34" width="10" height="23" rx="5" fill="#4c8bd6"/>
+      <rect x="75" y="34" width="10" height="23" rx="5" fill="#4c8bd6"/>
+      <rect x="22" y="22" width="56" height="49" rx="17" fill="#f9fcff" stroke="#b9d2ee" strokeWidth="2"/>
+      <rect x="29" y="30" width="42" height="31" rx="11" fill="url(#penny-face)"/>
+      <g className="penny-npc-eyes" fill="#8fe0ff"><ellipse cx="41" cy="43" rx="3.2" ry="4.2"/><ellipse cx="59" cy="43" rx="3.2" ry="4.2"/></g>
+      <path d="M43 52q7 6 14 0" fill="none" stroke="#8fe0ff" strokeWidth="2.5" strokeLinecap="round"/>
+      <circle cx="33" cy="55" r="2.5" fill="#f39db3" opacity=".7"/>
+      <circle cx="67" cy="55" r="2.5" fill="#f39db3" opacity=".7"/>
+      <circle cx="73" cy="78" r="4" fill="#9be3cc"/>
+    </svg>
+    <span className="penny-npc-status"/>
+  </div>
+}
+
 export function GuidedTour({ open, onClose }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
   const [stepIndex, setStepIndex] = useState(0)
   const [spotlight, setSpotlight] = useState<Rect | null>(null)
   const [cardPosition, setCardPosition] = useState({ top: 24, left: 24 })
+  const [npcReply, setNpcReply] = useState<NpcReply>('intro')
   const cardRef = useRef<HTMLElement>(null)
   const step = STEPS[stepIndex]
 
   useEffect(() => {
-    if (open) { setStepIndex(0); setSpotlight(null) }
+    if (open) { setStepIndex(0); setSpotlight(null); setNpcReply('intro') }
   }, [open])
+
+  useEffect(() => { setNpcReply('intro') }, [stepIndex])
 
   useEffect(() => {
     if (!open) return
@@ -102,12 +155,13 @@ export function GuidedTour({ open, onClose }: Props) {
     if (top + cardHeight > window.innerHeight - 16) top = spotlight.top - cardHeight - 18
     if (top < 16 || top + cardHeight > window.innerHeight - 16) top = Math.max(16, window.innerHeight - cardHeight - 16)
     setCardPosition({ top, left })
-  }, [spotlight, stepIndex])
+  }, [spotlight, stepIndex, npcReply])
 
   if (!open) return null
   const skip = () => { saveTourState('dismissed'); onClose() }
   const finish = () => { saveTourState('completed'); onClose() }
   const next = () => stepIndex === STEPS.length - 1 ? finish() : setStepIndex(index => Math.min(STEPS.length - 1, index + 1))
+  const npcText = npcReply === 'example' ? NPC_EXAMPLES[stepIndex] : npcReply === 'why' ? NPC_WHY[stepIndex] : step.description
   const topHeight = spotlight ? Math.max(0, spotlight.top) : window.innerHeight
   const sideTop = spotlight?.top ?? 0
   const sideHeight = spotlight?.height ?? 0
@@ -140,10 +194,23 @@ export function GuidedTour({ open, onClose }: Props) {
         </div>
         <span className="penny-tour-progress-value">{Math.round((stepIndex + 1) / STEPS.length * 100)}%</span>
       </div>
-      <div className="penny-tour-content" key={stepIndex}>
+      <div className="penny-npc-conversation" key={stepIndex + '-' + npcReply}>
+        <PennyAvatar/>
+        <div className="penny-npc-dialogue">
+          <div className="penny-npc-speaker"><strong>Penny</strong><span><i/> YOUR GUIDE</span></div>
+          <div className="penny-npc-bubble"><p>{npcText}</p><span className="penny-npc-bubble-tail"/></div>
+        </div>
+      </div>
+      <div className="penny-tour-content">
         <p className="penny-tour-eyebrow">{step.eyebrow}</p>
         <h2 id="penny-tour-title">{step.title}</h2>
-        <p className="penny-tour-description">{step.description}</p>
+        <div className="penny-npc-questions">
+          <span className="penny-npc-ask-label"><MessageCircle size={12}/> ASK PENNY</span>
+          <div className="penny-npc-question-buttons">
+            <button type="button" className={npcReply === 'example' ? 'active' : ''} onClick={() => setNpcReply('example')}><Sparkles size={12}/> Show an example</button>
+            <button type="button" className={npcReply === 'why' ? 'active' : ''} onClick={() => setNpcReply('why')}><Lightbulb size={12}/> Why is this useful?</button>
+          </div>
+        </div>
       </div>
       <div className="penny-tour-footer">
         <div className="penny-tour-footer-note"><span className="penny-tour-key">←</span><span className="penny-tour-key">→</span><small>Navigate</small></div>
