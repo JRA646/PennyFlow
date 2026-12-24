@@ -1,8 +1,24 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import './App.css'
 import { AppLayout } from './components/layout/AppLayout'
+import { RequireAuth } from './components/auth/RequireAuth'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
+import { LoginPage } from './features/auth/pages/LoginPage'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
+
 export default function App() {
- return <Routes><Route element={<AppLayout/>}><Route index element={<DashboardPage/>}/><Route path="income" element={<PlaceholderPage title="Income"/>}/><Route path="expenses" element={<PlaceholderPage title="Expenses & Budget"/>}/><Route path="debts" element={<PlaceholderPage title="Debt Center"/>}/><Route path="timesheet" element={<PlaceholderPage title="Timesheet"/>}/><Route path="savings" element={<PlaceholderPage title="Savings Goals"/>}/><Route path="reports" element={<PlaceholderPage title="Reports"/>}/><Route path="settings" element={<PlaceholderPage title="Settings"/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Routes>
+  return <Routes>
+    <Route path="/login" element={<LoginPage/>}/>
+    <Route element={<RequireAuth><AppLayout/></RequireAuth>}>
+      <Route index element={<DashboardPage/>}/>
+      <Route path="income" element={<PlaceholderPage title="Income"/>}/>
+      <Route path="expenses" element={<PlaceholderPage title="Expenses & Budget"/>}/>
+      <Route path="debts" element={<PlaceholderPage title="Debt Center"/>}/>
+      <Route path="timesheet" element={<PlaceholderPage title="Timesheet"/>}/>
+      <Route path="savings" element={<PlaceholderPage title="Savings Goals"/>}/>
+      <Route path="reports" element={<PlaceholderPage title="Reports"/>}/>
+      <Route path="settings" element={<PlaceholderPage title="Settings"/>}/>
+      <Route path="*" element={<Navigate to="/" replace/>}/>
+    </Route>
+  </Routes>
 }

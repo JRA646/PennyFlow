@@ -5,87 +5,66 @@ Personal finance workspace built with React, TypeScript, Vite, Tailwind CSS v4 a
 ## Stack
 
 - React 19 + TypeScript
-- Vite
-- Tailwind CSS v4
+- Vite + Tailwind CSS v4
 - React Router
-- Lucide React
-- Recharts
-- Supabase Auth + PostgreSQL
+- Recharts for interactive charts
+- Lucide React icons
+- Supabase Auth + PostgreSQL + Row Level Security
 
 ## Getting started
 
-1. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-2. Create your local environment file:
-
-   ```bash
-   copy .env.example .env.local
-   ```
-
-   PowerShell equivalent:
-
-   ```powershell
-   Copy-Item .env.example .env.local
-   ```
-
-3. Set `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the publishable key from Supabase project `papmvkkydeuzoslnymmg`.
-
-   The project URL is already shown in `.env.example`. Never place a Supabase service-role or secret key in a browser environment variable.
-
-4. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Verify the production build:
-
-   ```bash
-   npm run build
-   npm run lint
-   ```
-
-## Project structure
-
-```text
-src/
-  components/
-    layout/                 # Shared app shell, sidebar and header
-  features/
-    dashboard/
-      components/           # Dashboard cards, budget and chart widgets
-      hooks/
-      pages/
-      services/             # PF_ Supabase queries
-      types.ts
-    shared/
-  lib/
-    supabase.ts
-  App.tsx
-  App.css
-  index.css
-  main.tsx
+```powershell
+npm install
+Copy-Item .env.example .env.local
 ```
 
-## Supabase data
+Set VITE_SUPABASE_PUBLISHABLE_KEY in .env.local using the publishable key from Supabase project papmvkkydeuzoslnymmg. The project URL is already in .env.example.
 
-The dashboard reads from PennyFlow tables and views using the `pf_` prefix:
+Never put a Supabase service-role or secret key in a browser environment variable.
 
-- `pf_income_entries`
-- `pf_expense_transactions`
-- `pf_vw_debt_summary`
-- `pf_debt_payments`
-- `pf_timesheet_entries`
-- `pf_savings_contributions`
-- `pf_monthly_budgets`
-- `pf_expense_categories`
+Start and verify:
 
-All data queries require a signed-in Supabase user because the database uses owner-scoped Row Level Security. Authentication screens and session-aware route guards are a subsequent implementation step.
+```powershell
+npm run dev
+npm run build
+npm run lint
+```
 
-## Current scope
+## Structure
 
-The reusable responsive application shell, navigation routes and first dashboard page are implemented. Other feature routes currently use a placeholder page. The cash-flow chart uses illustrative historical bars until a real monthly aggregation query is added.
+- components/auth: session guard
+- components/layout: sidebar, header, application shell
+- features/auth/pages: Supabase sign-in page
+- features/dashboard/pages: dashboard page
+- features/dashboard/services: dashboard queries and transaction writes
+- features/dashboard/types: dashboard view models
+- features/shared: shared placeholder page
+- lib/supabase.ts: typed Supabase client
+- types/database.types.ts: generated live database types
+
+## Supabase relationships
+
+The dashboard uses the live PF schema and generated relationship metadata. Nested queries use database foreign keys rather than duplicating related labels.
+
+- Income entries to income sources
+- Expense transactions to expense categories
+- Monthly budgets to expense categories
+- Debt payments to debts and monthly debt plans
+- Savings contributions to savings goals
+- Finance records to authenticated users through owner-scoped RLS
+
+See docs/database-relationships.md for the relationship map.
+
+## Security
+
+- The app requires an authenticated Supabase session.
+- Sign-in uses Supabase email/password authentication.
+- The frontend uses only the publishable key.
+- Queries rely on Row Level Security; client filters are not a replacement for RLS.
+- Generated database types are checked into src/types/database.types.ts.
+
+## Current implementation
+
+Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; quick-add income/expense transaction flow.
+
+Remaining feature modules currently render shared placeholders. The notification panel is a UI shell and does not yet consume a notification table. Dashboard historical cash flow is derived from real income and expense rows.
