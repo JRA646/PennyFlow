@@ -4,6 +4,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { RequireAuth } from './components/auth/RequireAuth'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { IncomePage } from './features/income/pages/IncomePage'
+import { ExpensesPage } from './features/expenses/pages/ExpensesPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
 
@@ -13,7 +14,7 @@ export default function App() {
     <Route element={<RequireAuth><AppLayout/></RequireAuth>}>
       <Route index element={<DashboardPage/>}/>
       <Route path="income" element={<IncomePage/>}/>
-      <Route path="expenses" element={<PlaceholderPage title="Expenses & Budget"/>}/>
+      <Route path="expenses" element={<ExpensesPage/>}/>
       <Route path="debts" element={<PlaceholderPage title="Debt Center"/>}/>
       <Route path="timesheet" element={<PlaceholderPage title="Timesheet"/>}/>
       <Route path="savings" element={<PlaceholderPage title="Savings Goals"/>}/>

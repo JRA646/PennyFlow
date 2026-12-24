@@ -41,6 +41,9 @@ npm run lint
 - features/income/pages: income transactions and source management
 - features/income/services: user-scoped income queries and CRUD operations
 - features/income/types: income module view models and form contracts
+- features/expenses/pages: expense transactions, budgets and category management
+- features/expenses/services: user-scoped expense and budget queries/CRUD
+- features/expenses/types: expenses domain contracts and view models
 - features/shared: shared placeholder page
 - lib/supabase.ts: typed Supabase client
 - types/database.types.ts: generated live database types
