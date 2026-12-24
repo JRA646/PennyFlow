@@ -1,75 +1,91 @@
-# React + TypeScript + Vite
+# PennyFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal finance workspace built with React, TypeScript, Vite, Tailwind CSS v4 and Supabase.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS v4
+- React Router
+- Lucide React
+- Recharts
+- Supabase Auth + PostgreSQL
 
-## React Compiler
+## Getting started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Install dependencies:
 
-## Expanding the ESLint configuration
+   ```bash
+   npm install
+   ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+2. Create your local environment file:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+   ```bash
+   copy .env.example .env.local
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+   PowerShell equivalent:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
 
+3. Set `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` using the publishable key from Supabase project `papmvkkydeuzoslnymmg`.
+
+   The project URL is already shown in `.env.example`. Never place a Supabase service-role or secret key in a browser environment variable.
+
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Verify the production build:
+
+   ```bash
+   npm run build
+   npm run lint
+   ```
+
+## Project structure
+
+```text
+src/
+  components/
+    layout/                 # Shared app shell, sidebar and header
+  features/
+    dashboard/
+      components/           # Dashboard cards, budget and chart widgets
+      hooks/
+      pages/
+      services/             # PF_ Supabase queries
+      types.ts
+    shared/
+  lib/
+    supabase.ts
+  App.tsx
+  App.css
+  index.css
+  main.tsx
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Supabase data
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+The dashboard reads from PennyFlow tables and views using the `pf_` prefix:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `pf_income_entries`
+- `pf_expense_transactions`
+- `pf_vw_debt_summary`
+- `pf_debt_payments`
+- `pf_timesheet_entries`
+- `pf_savings_contributions`
+- `pf_monthly_budgets`
+- `pf_expense_categories`
 
-```
+All data queries require a signed-in Supabase user because the database uses owner-scoped Row Level Security. Authentication screens and session-aware route guards are a subsequent implementation step.
+
+## Current scope
+
+The reusable responsive application shell, navigation routes and first dashboard page are implemented. Other feature routes currently use a placeholder page. The cash-flow chart uses illustrative historical bars until a real monthly aggregation query is added.
