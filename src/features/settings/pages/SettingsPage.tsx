@@ -37,7 +37,7 @@ const inputPreferences = (value: UserPreferences): PreferencesInput => ({
 const datePreview = (format: string, timezone: string) => {
   const now = new Date()
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: timezone, day: '2-digit', month: 'short', year: 'numeric',
+    timeZone: timezone, day: '2-digit', month: format === 'YYYY-MM-DD' ? '2-digit' : 'short', year: 'numeric',
   }).formatToParts(now)
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]))
   if (format === 'MMM DD, YYYY') return values.month + ' ' + values.day + ', ' + values.year
