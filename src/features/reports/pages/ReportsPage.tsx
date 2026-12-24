@@ -42,7 +42,7 @@ const typeLabels: Record<ReportRecordType, string> = {
 }
 const csvCell = (value: string | number | null) => {
   let normalized = value === null ? '' : String(value)
-  if (typeof value === 'string' && /^[=+@\t\r]/.test(normalized)) normalized = "'" + normalized
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(normalized)) normalized = "'" + normalized
   return '"' + normalized.replace(/"/g, '""') + '"'
 }
 const downloadCsv = (rows: string[][], filename: string) => {
@@ -111,6 +111,7 @@ export function ReportsPage() {
     if (refresh) setRefreshing(true)
     else setLoading(true)
     setError('')
+    if (!refresh) setData(null)
     try {
       const result = await getReportsOverview(fromDate, toDate)
       if (currentRequest === requestId.current) setData(result)
@@ -168,8 +169,8 @@ export function ReportsPage() {
     <div className="page-heading reports-heading">
       <div><p className="eyebrow">INSIGHTS</p><h1>Reports &amp; Analytics</h1><p className="page-description">Understand where money came from, where it went, and how your financial activity changed over time.</p></div>
       <div className="reports-heading-actions">
-        <button className="button button-secondary" onClick={() => window.print()} disabled={!data}><Printer size={14}/> Print</button>
-        <button className="button button-secondary" onClick={exportReport} disabled={!data || !data.records.length}><Download size={14}/> Export CSV</button>
+        <button className="button button-secondary" onClick={() => window.print()} disabled={!data || loading || refreshing}><Printer size={14}/> Print</button>
+        <button className="button button-secondary" onClick={exportReport} disabled={!data || loading || refreshing || !data.records.length}><Download size={14}/> Export CSV</button>
         <button className="button button-secondary" onClick={() => void load(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''}/>{refreshing ? 'Refreshing' : 'Refresh'}</button>
       </div>
     </div>
@@ -199,7 +200,7 @@ export function ReportsPage() {
 
     <section className="report-secondary-metrics">
       <article className="report-secondary-card panel"><span><Clock3 size={15}/></span><div><small>Tracked work time</small><strong>{loading ? '—' : formatDuration(data?.timesheetHours ?? 0)}</strong><em>{loading ? '' : peso(data?.timesheetEarningsPhp ?? 0) + ' estimated earnings'}</em></div></article>
-      <article className="report-secondary-card panel"><span><TrendingDown size={15}/></span><div><small>Debt repayments</small>{loading ? <strong>—</strong> : data?.debtPaymentsByCurrency.length ? data.debtPaymentsByCurrency.map(item => <strong key={item.currency}>{currencyAmount(item.total, item.currency)}</strong>) : <strong>—</strong>}<em>Kept separate by currency</em></div></article>
+      <article className="report-secondary-card panel"><span><TrendingDown size={15}/></span><div><small>Debt repayments</small>{loading ? <strong>—</strong> : data?.debtPaymentsByCurrency.length ? data.debtPaymentsByCurrency.map(item => <span className="report-debt-total" key={item.currency}><strong>{currencyAmount(item.total, item.currency)}</strong><small>Principal {currencyAmount(item.principal, item.currency)} · Interest {currencyAmount(item.interest, item.currency)} · Fees {currencyAmount(item.fees, item.currency)}</small></span>) : <strong>—</strong>}<em>Kept separate by currency</em></div></article>
       <article className="report-secondary-card panel"><span><CalendarDays size={15}/></span><div><small>Budget performance</small><strong>{loading ? '—' : peso(data?.budgetSpentPhp ?? 0) + ' / ' + peso(data?.budgetPlannedPhp ?? 0)}</strong><em>{loading ? '' : budgetOverCount + ' over-budget month/category plans'}</em></div></article>
     </section>
 
@@ -236,7 +237,7 @@ export function ReportsPage() {
       <article className="report-budget-panel panel">
         <div className="report-panel-heading"><div><h2>Budget performance</h2><p>Monthly category budgets in the report period</p></div><strong>{loading ? '—' : String(data?.budgets.length ?? 0) + ' plans'}</strong></div>
         {loading ? <div className="report-loading"><RefreshCw className="spin" size={16}/></div> : !data?.budgets.length ? <div className="report-empty">No monthly budgets found in this period.</div> : <div className="report-budget-list">
-          {data.budgets.slice(0, 8).map(item => <div className="report-budget-row" key={item.key}>
+          {[...data.budgets].sort((a, b) => b.utilizationPercent - a.utilizationPercent).slice(0, 8).map(item => <div className="report-budget-row" key={item.key}>
             <div className="report-budget-top"><span>{item.category} · {item.month}</span><strong className={item.remainingPhp < 0 ? 'is-over' : ''}>{peso(item.spentPhp)} / {peso(item.plannedPhp)}</strong></div>
             <div className="report-progress"><span style={{ width: Math.min(100, item.utilizationPercent) + '%', background: item.remainingPhp < 0 ? '#d96e5e' : item.color }}/></div>
             <small>{item.remainingPhp < 0 ? peso(Math.abs(item.remainingPhp)) + ' over budget' : peso(item.remainingPhp) + ' remaining'}</small>
