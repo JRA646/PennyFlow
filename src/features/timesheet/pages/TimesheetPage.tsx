@@ -314,7 +314,7 @@ export function TimesheetPage() {
       <div className="timesheet-heading-actions">
         <button className="button button-secondary" onClick={() => void load(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''}/>{refreshing ? 'Refreshing' : 'Refresh'}</button>
         <button className="button button-secondary" onClick={() => setActiveTab('settings')}><Settings2 size={14}/> Configure jobs</button>
-        <button className="button button-primary" onClick={openNewEntry} disabled={!data?.activeJobCount}><Plus size={16}/> Record hours</button>
+        <button className="button button-primary" onClick={() => openNewEntry()} disabled={!data?.activeJobCount}><Plus size={16}/> Record hours</button>
       </div>
     </div>
 
