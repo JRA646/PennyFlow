@@ -183,7 +183,8 @@ export function SavingsGoalsPage() {
   const eligibleGoals = (data?.goals ?? []).filter(goal => goal.status === 'active' && goal.current_saved < goal.target_amount)
   const selectedContributionGoal = (data?.goals ?? []).find(goal => goal.id === contributionForm.goalId)
   const monthLabel = monthTitle(selectedMonth)
-  const phpPreview = contributionForm.amount * contributionForm.exchangeRateToPhp
+  const effectiveContributionRate = selectedContributionGoal?.currency === 'PHP' ? 1 : contributionForm.exchangeRateToPhp
+  const phpPreview = contributionForm.amount * effectiveContributionRate
 
   return <div className="page-content sg-page">
     <div className="page-heading sg-heading">
@@ -299,7 +300,7 @@ export function SavingsGoalsPage() {
           <label>Amount ({selectedContributionGoal?.currency ?? '—'})<input type="number" min="0.01" step="0.01" value={contributionForm.amount || ''} onChange={event => setContributionForm(value => ({ ...value, amount: Number(event.target.value) }))} required/></label>
           {selectedContributionGoal && selectedContributionGoal.currency !== 'PHP' && <label>Exchange rate to PHP<input type="number" min="0.00000001" step="0.00000001" value={contributionForm.exchangeRateToPhp} onChange={event => setContributionForm(value => ({ ...value, exchangeRateToPhp: Number(event.target.value) }))} required/></label>}
         </div>
-        {selectedContributionGoal && <div className="sg-contribution-preview"><span>PHP equivalent at recorded rate</span><strong>{money(phpPreview, 'PHP')}</strong><small>1 {selectedContributionGoal.currency} = {selectedContributionGoal.currency === 'PHP' ? '1.00' : contributionForm.exchangeRateToPhp.toLocaleString('en-PH')} PHP</small></div>}
+        {selectedContributionGoal && <div className="sg-contribution-preview"><span>PHP equivalent at recorded rate</span><strong>{money(phpPreview, 'PHP')}</strong><small>1 {selectedContributionGoal.currency} = {effectiveContributionRate.toLocaleString('en-PH')} PHP</small></div>}
         <label>Notes <span className="sg-optional">Optional</span><textarea rows={3} value={contributionForm.notes} onChange={event => setContributionForm(value => ({ ...value, notes: event.target.value }))} placeholder="Where did this contribution come from?"/></label>
         <p className="sg-form-note">The contribution currency must match the goal currency. Historical exchange rates are kept with each contribution.</p>
         {contributionFormError && <p className="sg-form-error">{contributionFormError}</p>}

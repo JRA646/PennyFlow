@@ -86,6 +86,7 @@ async function getAllContributions(userId: string) {
       .eq('user_id', userId)
       .order('contribution_date', { ascending: false })
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(offset, offset + PAGE_SIZE - 1)
     if (error) throw error
     const page = data ?? []
