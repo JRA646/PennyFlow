@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import './App.css'
 import { AppLayout } from './components/layout/AppLayout'
 import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
