@@ -45,7 +45,7 @@ npm run lint
 - features/expenses/services: user-scoped expense and budget queries/CRUD
 - features/expenses/types: expenses domain contracts and view models
 - features/debts: debt accounts, monthly plans, payments and balances
-- features/timesheet: job/client profiles, per-job hourly rates, multiple job entries per date, hour/minute duration entry, leave/rest-day tracking and earnings estimates by currency
+- features/timesheet: job/client profiles, per-job hourly rates, interactive monthly daily-record calendar, multi-job date entries, hour/minute duration entry, leave/rest-day tracking and earnings estimates by currency
 - features/reports: date-filtered cross-module reporting, financial trends, breakdowns, budget comparisons and CSV export
 - features/settings: account profile, regional preferences and password management
 - features/savings: goal management, contribution ledger, progress calculations and historical PHP conversions
@@ -76,7 +76,7 @@ See docs/database-relationships.md for the relationship map.
 
 ## Current implementation
 
-Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; job-aware timesheet with multiple jobs per day, separate hour/minute entry, rate snapshots, leave/rest-day handling and estimated earnings; savings goals with contribution history, progress tracking and currency-aware summaries; Reports & Analytics with cross-module date ranges, cash-flow trends, category/source breakdowns, budget comparisons, debt/savings/timesheet reporting, CSV export and print; account settings for profile, currency/time-zone/date preferences and password management.
+Implemented: responsive collapsible navigation and mobile drawer; functional month selector, module search, notification panel and profile menu; Supabase sign-in and session guard; typed database client and live generated database types; dashboard data service with real PF table joins; interactive six-month cash-flow area chart; budget progress, recent activity and monthly snapshot; income ledger and source management; expense ledger, category management and monthly budgets; debt portfolio, monthly repayment plans and payment tracking; job-aware timesheet with an interactive daily-record calendar, multi-job dates, separate hour/minute entry, rate snapshots, leave/rest-day handling and estimated earnings; savings goals with contribution history, progress tracking and currency-aware summaries; Reports & Analytics with cross-module date ranges, cash-flow trends, category/source breakdowns, budget comparisons, debt/savings/timesheet reporting, CSV export and print; account settings for profile, currency/time-zone/date preferences and password management.
 
 The notification panel reads outstanding planned debt payments. Dashboard historical cash flow is derived from real income and expense rows.
 

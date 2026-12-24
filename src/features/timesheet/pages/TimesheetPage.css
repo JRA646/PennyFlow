@@ -156,3 +156,108 @@
  .timesheet-time-inputs label input{width:80px!important}
  .timesheet-worked-time-heading{align-items:flex-start;flex-direction:column}
 }
+
+
+
+/* Interactive daily-record calendar */
+.timesheet-calendar{padding:4px 21px 18px}
+.timesheet-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 14px}
+.timesheet-calendar-month{display:flex;align-items:center;gap:9px;min-width:0}
+.timesheet-calendar-month strong{min-width:150px;color:#2b3d55;font:800 14px 'Manrope',sans-serif;text-align:center}
+.timesheet-calendar-month .icon-button{width:31px;height:31px;border:1px solid #e8edf4;border-radius:8px;color:#6e8199;background:#fff}
+.timesheet-calendar-month .icon-button:hover{border-color:#cbdcf3;color:#2871d0;background:#f7faff}
+.timesheet-calendar-actions{display:flex;align-items:center;gap:8px}
+.timesheet-calendar-actions>span{margin-right:3px;color:#98a4b3;font-size:8px}
+.timesheet-calendar-actions .button-compact{min-height:31px;padding:0 10px;font-size:8px}
+.timesheet-calendar-weekdays,.timesheet-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.timesheet-calendar-weekdays{border:1px solid #e9edf3;border-bottom:0;border-radius:10px 10px 0 0;background:#f8fafc}
+.timesheet-calendar-weekdays>span{padding:10px 6px;color:#8997a9;text-align:center;font-size:8px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.timesheet-calendar-grid{overflow:hidden;border:1px solid #e9edf3;border-radius:0 0 10px 10px}
+.timesheet-calendar-day{position:relative;display:flex;min-width:0;min-height:118px;flex-direction:column;align-items:stretch;gap:7px;padding:9px 8px 7px;border:0;border-right:1px solid #edf0f5;border-bottom:1px solid #edf0f5;color:#52647a;background:#fff;text-align:left;cursor:pointer;transition:background .14s,box-shadow .14s}
+.timesheet-calendar-day:nth-child(7n){border-right:0}
+.timesheet-calendar-day:nth-last-child(-n+7){border-bottom:0}
+.timesheet-calendar-day:hover{z-index:1;background:#f8fbff;box-shadow:inset 0 0 0 1px #cddff7}
+.timesheet-calendar-day.is-outside{background:#fafbfd;color:#b0bac6}
+.timesheet-calendar-day.is-outside:hover{background:#f3f7fc}
+.timesheet-calendar-day.is-selected{z-index:2;background:#f2f7ff;box-shadow:inset 0 0 0 2px #4388e4}
+.timesheet-calendar-day.is-today .timesheet-calendar-day-number{color:#fff;background:#3479d8}
+.timesheet-calendar-day.is-selected.is-today .timesheet-calendar-day-number{background:#1f5eaf}
+.timesheet-calendar-day-number{display:grid;place-items:center;width:24px;height:24px;align-self:flex-end;border-radius:50%;color:#60738a;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.timesheet-calendar-events{display:flex;min-width:0;flex-direction:column;gap:4px}
+.timesheet-calendar-event{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;padding:4px 5px;border-radius:5px;color:#27705c;background:#e8f7f0;font-size:7px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.timesheet-calendar-event>i{width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#229b73}
+.timesheet-calendar-event small{margin-left:auto;color:inherit;font-size:6px;font-weight:700;opacity:.8}
+.timesheet-calendar-event.event-leave{color:#956a2e;background:#fff3e1}
+.timesheet-calendar-event.event-leave>i{background:#d89b45}
+.timesheet-calendar-event.event-restday{color:#627994;background:#edf3fb}
+.timesheet-calendar-event.event-restday>i{background:#8ba2be}
+.timesheet-calendar-more{padding:1px 4px;color:#6f87a3;font-size:7px;font-weight:800}
+.timesheet-calendar-empty-mark{align-self:center;color:#d5dce5;font-size:17px;line-height:1}
+.timesheet-calendar-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:11px 2px 0}
+.timesheet-calendar-legend>span{display:flex;align-items:center;gap:5px;color:#8593a5;font-size:7px;font-weight:700}
+.timesheet-calendar-legend i{width:7px;height:7px;border-radius:50%;background:#229b73}
+.timesheet-calendar-legend .legend-leave{background:#d89b45}
+.timesheet-calendar-legend .legend-rest{background:#8ba2be}
+.timesheet-calendar-legend small{margin-left:auto;color:#a0aab7;font-size:7px}
+.timesheet-selected-day{margin:0 21px 20px;padding:15px 16px;border:1px solid #e8edf4;border-radius:11px;background:#fcfdff}
+.timesheet-selected-day-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #edf0f5}
+.timesheet-selected-day-heading .eyebrow{margin:0 0 5px;color:#8c9cb0;font-size:7px}
+.timesheet-selected-day-heading h3{margin:0;color:#2c3f57;font:800 13px 'Manrope',sans-serif}
+.timesheet-selected-day-heading p:last-child{margin:4px 0 0;color:#93a0af;font-size:8px}
+.timesheet-selected-day-totals{display:flex;flex-direction:column;gap:4px;text-align:right}
+.timesheet-selected-day-totals small{color:#9aa5b3;font-size:7px}
+.timesheet-selected-day-totals strong{color:#2869b7;font-size:12px;font-weight:800}
+.timesheet-day-entry-list{display:flex;flex-direction:column}
+.timesheet-day-entry{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #eef1f5}
+.timesheet-day-entry:last-child{border-bottom:0}
+.timesheet-day-entry-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:9px;color:#277f65;background:#e9f7f1}
+.timesheet-day-entry-icon.entry-leave{color:#a07134;background:#fff4e5}
+.timesheet-day-entry-icon.entry-restday{color:#647f9e;background:#eef3f9}
+.timesheet-day-entry-main{flex:1;min-width:0}
+.timesheet-day-entry-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timesheet-day-entry-title>strong{color:#40546e;font-size:9px}
+.timesheet-day-entry-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;color:#8795a7;font-size:8px}
+.timesheet-day-entry-meta>span{display:inline-flex;align-items:center;gap:4px}
+.timesheet-day-entry-meta .timesheet-day-php{color:#6089bb;font-size:7px;font-weight:800}
+.timesheet-day-entry-notes{margin:6px 0 0;color:#99a5b4;font-size:8px;line-height:1.45}
+.timesheet-day-entry .timesheet-row-actions{flex:0 0 auto}
+.timesheet-selected-day-empty{display:flex;align-items:center;flex-direction:column;padding:20px 10px 8px;text-align:center}
+.timesheet-selected-day-empty>span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:8px;border-radius:10px;color:#6c91bf;background:#edf4fd}
+.timesheet-selected-day-empty>strong{color:#556982;font-size:9px}
+.timesheet-selected-day-empty>p{margin:5px 0 10px;color:#9aa5b3;font-size:8px}
+.timesheet-selected-day-empty .button{margin-top:1px}
+@media(max-width:900px){
+ .timesheet-calendar-day{min-height:105px;padding:7px 5px}
+ .timesheet-calendar-event{font-size:6px}
+ .timesheet-calendar-event small{display:none}
+ .timesheet-calendar-legend small{width:100%;margin-left:0}
+}
+@media(max-width:620px){
+ .timesheet-calendar{padding:0 9px 13px}
+ .timesheet-calendar-heading{align-items:flex-start;flex-direction:column;gap:9px}
+ .timesheet-calendar-month{width:100%;justify-content:space-between}
+ .timesheet-calendar-month strong{flex:1;font-size:13px}
+ .timesheet-calendar-actions{width:100%;flex-wrap:wrap}
+ .timesheet-calendar-actions>span{flex:1}
+ .timesheet-calendar-actions .button{flex:1}
+ .timesheet-calendar-weekdays>span{padding:8px 1px;font-size:7px}
+ .timesheet-calendar-day{min-height:85px;gap:4px;padding:5px 3px}
+ .timesheet-calendar-day-number{width:20px;height:20px;font-size:8px}
+ .timesheet-calendar-events{gap:3px}
+ .timesheet-calendar-event{justify-content:center;padding:4px 2px;font-size:0}
+ .timesheet-calendar-event>i{width:6px;height:6px;flex-basis:6px}
+ .timesheet-calendar-more{padding:0;text-align:center;font-size:6px}
+ .timesheet-calendar-legend{gap:9px}
+ .timesheet-selected-day{margin:0 9px 14px;padding:12px}
+ .timesheet-selected-day-heading{align-items:flex-start}
+ .timesheet-day-entry{align-items:flex-start;gap:8px}
+ .timesheet-day-entry-icon{width:30px;height:30px;flex-basis:30px}
+ .timesheet-day-entry-title{gap:5px}
+ .timesheet-day-entry-meta{gap:7px}
+ .timesheet-day-entry .timesheet-row-actions{flex-direction:column}
+}
+@media(max-width:380px){
+ .timesheet-calendar-day{min-height:72px}
+ .timesheet-calendar-legend{gap:7px}
+ .timesheet-selected-day-totals strong{font-size:10px}
+}

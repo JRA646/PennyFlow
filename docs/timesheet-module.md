@@ -9,6 +9,11 @@ The Timesheet module supports multiple job profiles per user.
 - A job's updated rate applies only to new entries. Every entry snapshots its rate and FX value at the time it is recorded.
 
 ## Daily records
+- Browse the selected month in an interactive Monday-first calendar with previous/next month controls and a Today shortcut.
+- See work, leave, and rest-day entries directly on calendar dates. Multiple jobs on the same date appear as separate calendar items.
+- Select a date to open its daily record panel with per-job hours, rate, estimated earnings, notes, and edit/delete actions.
+- Add a new entry directly to the selected date; the calendar stays synchronized with the global month selector.
+- Search and job/status filters apply to both calendar markers and the selected-day list.
 - Select a configured job when recording time.
 - Enter worked duration as separate whole-hour and minute fields.
 - Record work, leave, or rest-day status.

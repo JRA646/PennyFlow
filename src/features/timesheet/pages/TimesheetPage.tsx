@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
-  BriefcaseBusiness, CalendarDays, CheckCircle2, Clock3, Edit3, FileClock,
+  BriefcaseBusiness, CalendarDays, CheckCircle2, Clock3, Edit3, FileClock, ChevronLeft, ChevronRight,
   Plus, RefreshCw, Search, Settings2, ToggleLeft, ToggleRight, Trash2, Wallet, X,
 } from 'lucide-react'
 import {
@@ -89,7 +89,7 @@ function ModalShell({ title, description, onClose, children, small = false }: {
 }
 
 export function TimesheetPage() {
-  const { selectedMonth } = useOutletContext<LayoutContext>()
+  const { selectedMonth, setSelectedMonth } = useOutletContext<LayoutContext>()
   const [data, setData] = useState<TimesheetOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -100,6 +100,7 @@ export function TimesheetPage() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [jobFilter, setJobFilter] = useState('all')
+  const [selectedDate, setSelectedDate] = useState(() => dateForMonth(selectedMonth))
 
   const [entryModalOpen, setEntryModalOpen] = useState(false)
   const [editingEntry, setEditingEntry] = useState<TimesheetEntry | null>(null)
@@ -113,15 +114,25 @@ export function TimesheetPage() {
   const [jobSaving, setJobSaving] = useState(false)
   const [jobError, setJobError] = useState('')
 
+  const requestId = useRef(0)
   const load = useCallback(async (isRefresh = false) => {
+    const currentRequest = ++requestId.current
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
     setError('')
-    try { setData(await getTimesheetOverview(selectedMonth)) }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load timesheet records.') }
-    finally { setLoading(false); setRefreshing(false) }
+    try {
+      const result = await getTimesheetOverview(selectedMonth)
+      if (currentRequest === requestId.current) setData(result)
+    } catch (cause) {
+      if (currentRequest === requestId.current) setError(cause instanceof Error ? cause.message : 'Unable to load timesheet records.')
+    } finally {
+      if (currentRequest === requestId.current) { setLoading(false); setRefreshing(false) }
+    }
   }, [selectedMonth])
   useEffect(() => { void load() }, [load, refreshKey])
+  useEffect(() => {
+    setSelectedDate(current => current.startsWith(selectedMonth + '-') ? current : dateForMonth(selectedMonth))
+  }, [selectedMonth])
 
   const visibleEntries = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -132,6 +143,41 @@ export function TimesheetPage() {
       return matchesStatus && matchesJob && (!term || haystack.includes(term))
     })
   }, [data, search, statusFilter, jobFilter])
+
+  const entriesByDate = useMemo(() => {
+    const grouped = new Map<string, TimesheetEntry[]>()
+    for (const entry of visibleEntries) {
+      const current = grouped.get(entry.work_date) ?? []
+      current.push(entry)
+      grouped.set(entry.work_date, current)
+    }
+    for (const entries of grouped.values()) entries.sort((a, b) => a.job_name.localeCompare(b.job_name))
+    return grouped
+  }, [visibleEntries])
+
+  const calendarCells = useMemo(() => {
+    const [year, month] = selectedMonth.split('-').map(Number)
+    const firstOfSelectedMonth = new Date(year, month - 1, 1)
+    const mondayOffset = (firstOfSelectedMonth.getDay() + 6) % 7
+    const gridStart = new Date(year, month - 1, 1 - mondayOffset)
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index)
+      const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+      return { key, day: date.getDate(), inMonth: key.startsWith(selectedMonth + '-'), entries: entriesByDate.get(key) ?? [] }
+    })
+  }, [selectedMonth, entriesByDate])
+
+  const selectedDayEntries = entriesByDate.get(selectedDate) ?? []
+  const selectedDayMinutes = selectedDayEntries.reduce((total, entry) => total + entry.duration_minutes, 0)
+  const selectedDayEarnings = selectedDayEntries.reduce((total, entry) => total + (entry.earnings_php ?? 0), 0)
+
+  const changeCalendarMonth = (offset: number) => {
+    const [year, month] = selectedMonth.split('-').map(Number)
+    const next = new Date(year, month - 1 + offset, 1)
+    const nextMonth = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0')
+    setSelectedMonth(nextMonth)
+    setSelectedDate(nextMonth + '-01')
+  }
 
   const selectedJob = data?.jobs.find(job => job.id === entryForm.jobId) ?? null
   const useHistoricalRate = Boolean(editingEntry && editingEntry.job_id === entryForm.jobId)
@@ -145,10 +191,10 @@ export function TimesheetPage() {
   const previewPhp = previewNative * effectiveFx
   const monthLabel = monthTitle(selectedMonth)
 
-  const openNewEntry = () => {
+  const openNewEntry = (workDate = dateForMonth(selectedMonth)) => {
     const firstActive = data?.jobs.find(job => job.is_active)
     setEditingEntry(null)
-    setEntryForm(emptyEntryForm(selectedMonth, firstActive?.id ?? ''))
+    setEntryForm({ ...emptyEntryForm(selectedMonth, firstActive?.id ?? ''), workDate })
     setEntryError('')
     setMutationError('')
     setActiveTab('daily')
@@ -333,24 +379,85 @@ export function TimesheetPage() {
           <label className="timesheet-filter"><span>Job</span><select value={jobFilter} onChange={event => setJobFilter(event.target.value)}><option value="all">All jobs</option>{(data?.jobs ?? []).map(job => <option key={job.id} value={job.id}>{job.name}{job.is_active ? '' : ' (inactive)'}</option>)}</select></label>
           <label className="timesheet-filter"><span>Status</span><select value={statusFilter} onChange={event => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{STATUS_OPTIONS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
         </div>
-        {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading timesheet entries...</div> : <div className="timesheet-table-wrap">
-          <table className="timesheet-table">
-            <thead><tr><th>Work date</th><th>Job / client</th><th>Status</th><th>Worked</th><th>Rate / hour</th><th>Estimated earnings</th><th>Notes</th><th aria-label="Actions"/></tr></thead>
-            <tbody>
-              {visibleEntries.map(entry => <tr key={entry.id}>
-                <td><strong>{dateTitle(entry.work_date)}</strong></td>
-                <td><span className="timesheet-job-cell">{entry.job_name}</span></td>
-                <td><span className={'timesheet-status timesheet-status-' + entry.status}>{statusLabel(entry.status)}</span></td>
-                <td className="timesheet-duration">{entry.duration_minutes ? durationLabel(entry.duration_minutes) : '—'}</td>
-                <td>{entry.status === 'work' ? currencyMoney(entry.hourly_rate, entry.rate_currency) + '/hr' : '—'}</td>
-                <td><strong className="timesheet-earnings">{entry.earnings_native && entry.earnings_native > 0 ? currencyMoney(entry.earnings_native, entry.rate_currency) : '—'}</strong>{entry.earnings_php && entry.earnings_php > 0 && entry.rate_currency !== 'PHP' && <small className="timesheet-php-subline">{peso(entry.earnings_php)}</small>}</td>
-                <td className="timesheet-notes">{entry.notes || '—'}</td>
-                <td><div className="timesheet-row-actions"><button className="icon-button" onClick={() => openEditEntry(entry)} aria-label={'Edit ' + entry.job_name + ' ' + entry.work_date}><Edit3 size={14}/></button><button className="icon-button timesheet-delete" onClick={() => void handleDeleteEntry(entry)} aria-label={'Delete ' + entry.job_name + ' ' + entry.work_date}><Trash2 size={14}/></button></div></td>
-              </tr>)}
-              {!visibleEntries.length && <tr><td colSpan={8}><div className="timesheet-empty"><span><FileClock size={21}/></span><strong>{data?.entries.length ? 'No matching entries' : 'No timesheet entries yet'}</strong><p>{data?.entries.length ? 'Try another search or filter.' : 'Create a job profile first, then record your hours.'}</p>{!data?.entries.length && <button className="button button-primary" onClick={() => setActiveTab('settings')}><Settings2 size={14}/> Configure your first job</button>}</div></td></tr>}
-            </tbody>
-          </table>
-        </div>}
+        {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading timesheet entries...</div> : <>
+          <div className="timesheet-calendar">
+            <div className="timesheet-calendar-heading">
+              <div className="timesheet-calendar-month">
+                <button className="icon-button" onClick={() => changeCalendarMonth(-1)} aria-label="Previous month"><ChevronLeft size={17}/></button>
+                <strong>{monthLabel}</strong>
+                <button className="icon-button" onClick={() => changeCalendarMonth(1)} aria-label="Next month"><ChevronRight size={17}/></button>
+              </div>
+              <div className="timesheet-calendar-actions">
+                <span>{visibleEntries.length} matching record{visibleEntries.length === 1 ? '' : 's'}</span>
+                <button className="button button-secondary button-compact" onClick={() => { setSelectedDate(today()); if (today().slice(0, 7) !== selectedMonth) setSelectedMonth(today().slice(0, 7)) }}>Today</button>
+                <button className="button button-primary button-compact" onClick={() => openNewEntry(selectedDate)} disabled={!data?.activeJobCount}><Plus size={14}/> Add to selected day</button>
+              </div>
+            </div>
+            <div className="timesheet-calendar-weekdays" aria-hidden="true">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => <span key={day}>{day}</span>)}
+            </div>
+            <div className="timesheet-calendar-grid">
+              {calendarCells.map(cell => {
+                const isSelected = selectedDate === cell.key
+                const isToday = today() === cell.key
+                return <button
+                  type="button"
+                  key={cell.key}
+                  className={'timesheet-calendar-day' + (cell.inMonth ? '' : ' is-outside') + (isSelected ? ' is-selected' : '') + (isToday ? ' is-today' : '')}
+                  onClick={() => {
+                    if (!cell.inMonth) setSelectedMonth(cell.key.slice(0, 7))
+                    setSelectedDate(cell.key)
+                  }}
+                  aria-pressed={isSelected}
+                  aria-label={dateTitle(cell.key) + ', ' + cell.entries.length + ' records'}
+                >
+                  <span className="timesheet-calendar-day-number">{cell.day}</span>
+                  {cell.entries.length > 0 && <div className="timesheet-calendar-events">
+                    {cell.entries.slice(0, 2).map(entry => <span className={'timesheet-calendar-event event-' + entry.status} key={entry.id}>
+                      <i/>{entry.job_name}<small>{entry.status === 'work' ? durationLabel(entry.duration_minutes) : statusLabel(entry.status)}</small>
+                    </span>)}
+                    {cell.entries.length > 2 && <span className="timesheet-calendar-more">+{cell.entries.length - 2} more</span>}
+                  </div>}
+                  {!cell.entries.length && cell.inMonth && <span className="timesheet-calendar-empty-mark">·</span>}
+                </button>
+              })}
+            </div>
+            <div className="timesheet-calendar-legend">
+              <span><i className="legend-work"/> Work</span><span><i className="legend-leave"/> Leave</span><span><i className="legend-rest"/> Rest day</span>
+              <small>Choose a date to view or add its records. Dates with multiple jobs show additional entries.</small>
+            </div>
+          </div>
+
+          <section className="timesheet-selected-day">
+            <div className="timesheet-selected-day-heading">
+              <div><p className="eyebrow">DAILY RECORDS</p><h3>{dateTitle(selectedDate)}</h3><p>{selectedDayEntries.length} job record{selectedDayEntries.length === 1 ? '' : 's'} · {durationLabel(selectedDayMinutes)} total</p></div>
+              <div className="timesheet-selected-day-totals"><small>Estimated PHP earnings</small><strong>{peso(selectedDayEarnings)}</strong></div>
+            </div>
+            {selectedDayEntries.length ? <div className="timesheet-day-entry-list">
+              {selectedDayEntries.map(entry => <article className="timesheet-day-entry" key={entry.id}>
+                <span className={'timesheet-day-entry-icon entry-' + entry.status}><BriefcaseBusiness size={16}/></span>
+                <div className="timesheet-day-entry-main">
+                  <div className="timesheet-day-entry-title"><strong>{entry.job_name}</strong><span className={'timesheet-status timesheet-status-' + entry.status}>{statusLabel(entry.status)}</span></div>
+                  <div className="timesheet-day-entry-meta">
+                    <span><Clock3 size={12}/>{entry.duration_minutes ? durationLabel(entry.duration_minutes) : 'No hours'}</span>
+                    <span>{entry.status === 'work' ? currencyMoney(entry.hourly_rate, entry.rate_currency) + '/hr' : '—'}</span>
+                    <span>{entry.earnings_native && entry.earnings_native > 0 ? currencyMoney(entry.earnings_native, entry.rate_currency) : '—'}</span>
+                    {entry.earnings_php && entry.earnings_php > 0 && entry.rate_currency !== 'PHP' && <span className="timesheet-day-php">{peso(entry.earnings_php)} PHP</span>}
+                  </div>
+                  {entry.notes && <p className="timesheet-day-entry-notes">{entry.notes}</p>}
+                </div>
+                <div className="timesheet-row-actions">
+                  <button className="icon-button" onClick={() => openEditEntry(entry)} aria-label={'Edit ' + entry.job_name + ' ' + entry.work_date}><Edit3 size={14}/></button>
+                  <button className="icon-button timesheet-delete" onClick={() => void handleDeleteEntry(entry)} aria-label={'Delete ' + entry.job_name + ' ' + entry.work_date}><Trash2 size={14}/></button>
+                </div>
+              </article>)}
+            </div> : <div className="timesheet-selected-day-empty">
+              <span><CalendarDays size={20}/></span><strong>No records for this date</strong>
+              <p>Select another day or add a work, leave, or rest-day record.</p>
+              {!data?.activeJobCount && <button className="button button-secondary button-compact" onClick={() => setActiveTab('settings')}><Settings2 size={13}/> Configure a job first</button>}
+            </div>}
+          </section>
+        </>}
       </> : <div className="timesheet-job-settings">
         <div className="timesheet-settings-intro"><div><strong>Separate settings for each job</strong><p>For example, create one profile for Existco and another for freelance work. Each daily entry stores a snapshot of the selected job's rate.</p></div><button className="button button-primary" onClick={openNewJob}><Plus size={15}/> Add job</button></div>
         {loading ? <div className="timesheet-state"><RefreshCw size={18} className="spin"/> Loading job settings...</div> : data?.jobs.length ? <div className="timesheet-job-grid">
