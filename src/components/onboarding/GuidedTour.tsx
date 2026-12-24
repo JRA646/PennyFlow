@@ -318,7 +318,6 @@ export function GuidedTour({ open, onClose }: Props) {
   const [npcPose, setNpcPose] = useState<NpcPose>('idle')
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
-  const [isTyping, setIsTyping] = useState(false)
   const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
   const cardRef = useRef<HTMLElement>(null)
   const step = STEPS[stepIndex]
@@ -335,13 +334,6 @@ export function GuidedTour({ open, onClose }: Props) {
   }, [open])
 
   useEffect(() => { setNpcReply('intro') }, [stepIndex])
-
-  useEffect(() => {
-    if (!open) return
-    setIsTyping(true)
-    const typingTimer = window.setTimeout(() => setIsTyping(false), 560)
-    return () => window.clearTimeout(typingTimer)
-  }, [open, stepIndex, npcReply])
 
   useEffect(() => {
     if (!open || !voiceSupported) return
@@ -532,61 +524,34 @@ export function GuidedTour({ open, onClose }: Props) {
         <strong>{step.module}</strong>
         <small>STEP {moduleStepNumber} OF {moduleSteps.length}</small>
       </div>
-      <div className="penny-chat-shell" key={stepIndex + '-' + npcReply}>
-        <div className="penny-chat-header">
-          <span className="penny-chat-live-dot"/>
-          <span>CHAT WITH PENNY</span>
-          <small>{step.module} · {moduleStepNumber}/{moduleSteps.length}</small>
+      <div className="penny-npc-conversation" key={stepIndex + '-' + npcReply}>
+        <PennyAvatar pose={npcPose}/>
+        <div className="penny-npc-dialogue">
+          <div className="penny-npc-speaker"><strong>Penny</strong><span><i/> {isSpeaking ? 'SPEAKING' : 'YOUR GUIDE'}</span></div>
+          <div className="penny-npc-bubble"><p>{npcText}</p><span className="penny-npc-bubble-tail"/></div>
         </div>
-        <div className="penny-chat-thread" aria-label="Guided tour conversation">
-          <div className="penny-chat-day-divider"><span>{step.eyebrow}</span></div>
-          <div className="penny-chat-message penny-chat-assistant">
-            <div className="penny-chat-avatar"><PennyAvatar pose={isSpeaking ? 'speaking' : npcPose}/></div>
-            <div className="penny-chat-message-body">
-              <div className="penny-chat-message-meta"><strong>Penny</strong><span>{isSpeaking ? 'speaking now' : 'your guide'}</span></div>
-              {isTyping && npcReply === 'intro' ? <div className="penny-chat-typing" aria-label="Penny is typing"><i/><i/><i/></div> : <div className="penny-chat-bubble penny-chat-bubble-assistant">
-                <h2 id="penny-tour-title">{step.title}</h2>
-                <p>{step.description}</p>
-              </div>}
-            </div>
-          </div>
-          {npcReply !== 'intro' && <>
-            <div className="penny-chat-message penny-chat-user">
-              <div className="penny-chat-bubble penny-chat-bubble-user">
-                {npcReply === 'example' ? 'Show me an example' : 'Why does this matter?'}
-              </div>
-            </div>
-            <div className="penny-chat-message penny-chat-assistant penny-chat-followup">
-              <div className="penny-chat-avatar"><PennyAvatar pose={isSpeaking ? 'speaking' : 'pointing'}/></div>
-              <div className="penny-chat-message-body">
-                <div className="penny-chat-message-meta"><strong>Penny</strong><span>{npcReply === 'example' ? 'practice example' : 'helpful tip'}</span></div>
-                {isTyping ? <div className="penny-chat-typing" aria-label="Penny is typing"><i/><i/><i/></div> : <div className="penny-chat-bubble penny-chat-bubble-assistant">
-                  {npcReply === 'example' && <div className="penny-chat-demo-label"><Sparkles size={11}/> DEMO ONLY</div>}
-                  <p>{npcText}</p>
-                  {npcReply === 'example' && <small>This is a learning example. It will not change your PennyFlow records.</small>}
-                </div>}
-              </div>
-            </div>
-          </>}
-        </div>
-        <div className="penny-chat-composer">
-          <div className="penny-chat-composer-label"><MessageCircle size={12}/> QUICK REPLIES</div>
-          <div className="penny-chat-quick-replies">
-            <button type="button" className={npcReply === 'example' ? 'active' : ''} onClick={() => chooseReply(npcReply === 'example' ? 'intro' : 'example')}><Sparkles size={12}/> Show an example</button>
+      </div>
+      <div className="penny-tour-content">
+        <p className="penny-tour-eyebrow">{step.eyebrow}</p>
+        <h2 id="penny-tour-title">{step.title}</h2>
+        {npcReply === 'example' && <div className="penny-npc-sample-card">
+          <div className="penny-npc-sample-heading"><span><Sparkles size={12}/> PRACTICE EXAMPLE</span><small>DEMO ONLY</small></div>
+          <p>{step.sample}</p>
+          <small className="penny-npc-sample-note">This example is for learning. Penny will not create or change any of your records.</small>
+        </div>}
+        <div className="penny-npc-interactive-panel">
+          <div className="penny-npc-panel-heading"><MessageCircle size={12}/> ASK PENNY</div>
+          <div className="penny-npc-question-buttons">
+            <button type="button" className={npcReply === 'example' ? 'active' : ''} onClick={() => chooseReply(npcReply === 'example' ? 'intro' : 'example')}><Sparkles size={12}/> {npcReply === 'example' ? 'Hide sample' : 'Show sample'}</button>
             <button type="button" className={npcReply === 'why' ? 'active' : ''} onClick={() => chooseReply(npcReply === 'why' ? 'intro' : 'why')}><Lightbulb size={12}/> Why it matters</button>
+            <button type="button" className={'penny-npc-mute-button' + (isMuted ? ' is-muted' : '')} onClick={toggleMute} disabled={!voiceSupported} aria-pressed={isMuted} title={voiceSupported ? (isMuted ? 'Turn Penny narration on' : 'Mute Penny narration') : 'Voice playback is not supported in this browser'}>
+              {isMuted ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isMuted ? 'Unmute' : 'Mute'}
+            </button>
+            <button type="button" className={'penny-npc-voice-button' + (isSpeaking ? ' is-speaking' : '')} onClick={speak} disabled={!voiceSupported || isMuted} title={isMuted ? 'Unmute to listen' : (isSpeaking ? 'Stop Penny speaking' : 'Listen to Penny')}>
+              {isSpeaking ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isSpeaking ? 'Stop voice' : 'Listen'}
+            </button>
           </div>
-          <div className="penny-chat-audio-tools">
-            <span>{voiceSupported ? (isMuted ? 'Narration muted' : 'Voice guide') : 'Voice unavailable'}</span>
-            <div>
-              <button type="button" className={'penny-npc-mute-button' + (isMuted ? ' is-muted' : '')} onClick={toggleMute} disabled={!voiceSupported} aria-pressed={isMuted} title={voiceSupported ? (isMuted ? 'Turn Penny narration on' : 'Mute Penny narration') : 'Voice playback is not supported in this browser'}>
-                {isMuted ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isMuted ? 'Unmute' : 'Mute'}
-              </button>
-              <button type="button" className={'penny-npc-voice-button' + (isSpeaking ? ' is-speaking' : '')} onClick={speak} disabled={!voiceSupported || isMuted} title={isMuted ? 'Unmute to listen' : (isSpeaking ? 'Stop Penny speaking' : 'Listen to Penny')}>
-                {isSpeaking ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isSpeaking ? 'Stop' : 'Listen'}
-              </button>
-            </div>
-          </div>
-          <p className="penny-npc-voice-note">{voiceSupported ? (isMuted ? 'Penny will stay quiet until you unmute.' : 'Penny speaks automatically when you move to the next step.') : 'Voice playback is unavailable in this browser.'}</p>
+          <p className="penny-npc-voice-note">{voiceSupported ? (isMuted ? 'Narration is muted. Unmute to hear Penny again.' : 'Penny reads each new step automatically. You can also replay it here.') : 'Voice playback is unavailable in this browser.'}</p>
         </div>
       </div>
       <div className="penny-tour-footer">
