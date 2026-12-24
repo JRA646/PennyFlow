@@ -6,6 +6,7 @@ import { DashboardPage } from './features/dashboard/pages/DashboardPage'
 import { IncomePage } from './features/income/pages/IncomePage'
 import { ExpensesPage } from './features/expenses/pages/ExpensesPage'
 import { DebtPage } from './features/debts/pages/DebtPage'
+import { TimesheetPage } from './features/timesheet/pages/TimesheetPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
 
@@ -17,7 +18,7 @@ export default function App() {
       <Route path="income" element={<IncomePage/>}/>
       <Route path="expenses" element={<ExpensesPage/>}/>
       <Route path="debts" element={<DebtPage/>}/>
-      <Route path="timesheet" element={<PlaceholderPage title="Timesheet"/>}/>
+      <Route path="timesheet" element={<TimesheetPage/>}/>
       <Route path="savings" element={<PlaceholderPage title="Savings Goals"/>}/>
       <Route path="reports" element={<PlaceholderPage title="Reports"/>}/>
       <Route path="settings" element={<PlaceholderPage title="Settings"/>}/>

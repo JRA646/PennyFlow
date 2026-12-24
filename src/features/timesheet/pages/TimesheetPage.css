@@ -1,0 +1,95 @@
+/* Timesheet module */
+.timesheet-page{padding-bottom:38px}
+.timesheet-heading{align-items:flex-end}.timesheet-heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timesheet-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 15px}
+.timesheet-metric{min-width:0;padding:16px 17px 15px}
+.timesheet-metric-top{display:flex;align-items:center;justify-content:space-between}
+.timesheet-metric-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}
+.timesheet-blue{color:#2d72d4;background:#eaf2ff}.timesheet-green{color:#168c68;background:#e7f7f0}.timesheet-violet{color:#8168bf;background:#f1edfb}.timesheet-orange{color:#c17b29;background:#fff3e5}
+.timesheet-metric-period{color:#a3adbb;font-size:7px;font-weight:800;letter-spacing:1px}
+.timesheet-metric>p{margin:13px 0 5px;color:#78869a;font-size:9px;font-weight:700}
+.timesheet-metric>small{display:block;margin-top:7px;color:#9aa5b4;font-size:8px;line-height:1.45}
+.timesheet-metric-number{display:block;color:#24364d;font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.3}
+.timesheet-metric-subvalue{display:block;margin-top:2px;color:#96a1b0;font-size:8px}
+.timesheet-analytics-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.9fr);gap:14px;margin-bottom:17px}
+.timesheet-chart-panel,.timesheet-pay-panel{min-width:0;padding:18px}
+.timesheet-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.timesheet-panel-heading .eyebrow{margin:0 0 6px}
+.timesheet-panel-heading h2{margin:0;color:#25364d;font:800 15px 'Manrope',sans-serif;letter-spacing:-.35px}
+.timesheet-panel-heading p:last-child{margin:5px 0 0;color:#929eae;font-size:8px}
+.timesheet-panel-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;color:#3979cf;background:#edf4ff}
+.timesheet-panel-icon-green{color:#16896a;background:#e9f7f2}
+.timesheet-chart{height:230px;margin-top:14px}
+.timesheet-chart-empty,.timesheet-currency-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:180px;color:#99a5b4;font-size:9px;text-align:center}
+.timesheet-currency-list{display:flex;flex-direction:column;gap:0;margin-top:18px}
+.timesheet-currency-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #f0f2f6}
+.timesheet-currency-row:last-child{border-bottom:0}
+.timesheet-currency-code{display:inline-grid;place-items:center;min-width:38px;height:25px;padding:0 7px;border-radius:7px;color:#54708f;background:#f1f5fa;font-size:8px;font-weight:800}
+.timesheet-currency-row strong{color:#2c4059;font-size:12px}
+.timesheet-currency-empty{min-height:145px;padding:12px}
+.timesheet-currency-empty span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:8px;border-radius:10px;color:#7d98ba;background:#eff5fc}
+.timesheet-currency-empty strong{color:#5e718a;font-size:9px}
+.timesheet-currency-empty p{max-width:210px;margin:5px 0 0;color:#a0aab7;font-size:8px;line-height:1.5}
+.timesheet-pay-note{display:flex;align-items:flex-start;gap:7px;margin-top:12px;padding:10px;border:1px solid #e8f0fb;border-radius:8px;color:#8494a9;background:#f7faff;font-size:8px;line-height:1.5}
+.timesheet-pay-note svg{flex:0 0 auto;color:#5e8fcf}
+.timesheet-records-panel{overflow:hidden;padding:0}
+.timesheet-records-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 21px 14px}
+.timesheet-records-heading .eyebrow{margin:0 0 6px}
+.timesheet-records-heading h2{margin:0;color:#25364d;font:800 16px 'Manrope',sans-serif;letter-spacing:-.35px}
+.timesheet-records-heading p:last-child{margin:5px 0 0;color:#929eae;font-size:8px}
+.timesheet-record-count{padding:6px 9px;border-radius:20px;color:#6e819b;background:#f0f4f9;font-size:8px;font-weight:800;white-space:nowrap}
+.timesheet-toolbar{display:flex;align-items:center;gap:11px;padding:0 21px 14px}
+.timesheet-search{display:flex;align-items:center;gap:8px;width:min(100%,330px);height:35px;padding:0 10px;border:1px solid #e7ebf2;border-radius:8px;color:#96a2b1;background:#fff}
+.timesheet-search input{width:100%;border:0;outline:0;color:#34465d;background:transparent;font-size:9px}
+.timesheet-search input::placeholder{color:#a7b0bd}
+.timesheet-filter{display:flex;align-items:center;gap:7px;color:#8995a5;font-size:8px}
+.timesheet-filter select{height:35px;padding:0 27px 0 9px;border:1px solid #e7ebf2;border-radius:8px;color:#53647b;background:#fff;font-size:9px}
+.timesheet-table-wrap{width:100%;overflow-x:auto}
+.timesheet-table{width:100%;min-width:900px;border-collapse:collapse}
+.timesheet-table thead{background:#fafbfd}
+.timesheet-table th{padding:11px 12px;border-top:1px solid #eef1f5;border-bottom:1px solid #eef1f5;color:#9aa5b3;text-align:left;font-size:7px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;white-space:nowrap}
+.timesheet-table th:first-child,.timesheet-table td:first-child{padding-left:21px}
+.timesheet-table th:last-child,.timesheet-table td:last-child{padding-right:18px}
+.timesheet-table td{padding:12px;border-bottom:1px solid #f1f3f6;color:#65758b;font-size:8px;vertical-align:middle}
+.timesheet-table tbody tr:last-child td{border-bottom:0}
+.timesheet-table tbody tr:hover{background:#fcfdff}
+.timesheet-table td strong{color:#3c5069;font-size:8px}
+.timesheet-duration{font-variant-numeric:tabular-nums;font-weight:700}
+.timesheet-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:7px;font-weight:800;white-space:nowrap}
+.timesheet-status-work{color:#197d61;background:#e8f7f0}.timesheet-status-leave{color:#9a6b2c;background:#fff4e4}.timesheet-status-restday{color:#627b9d;background:#edf3fb}
+.timesheet-earnings{display:block;color:#2b405a!important}
+.timesheet-php-subline{display:block;margin-top:3px;color:#96a4b5;font-size:7px}
+.timesheet-notes{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timesheet-row-actions{display:flex;justify-content:flex-end;gap:3px}
+.timesheet-row-actions .icon-button{width:29px;height:29px}
+.timesheet-delete:hover{color:#bd5c55;background:#fff0ee}
+.timesheet-state{display:flex;align-items:center;justify-content:center;gap:9px;min-height:180px;color:#99a5b4;font-size:9px}
+.timesheet-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:185px;padding:20px;text-align:center}
+.timesheet-empty>span{display:grid;place-items:center;width:40px;height:40px;margin-bottom:8px;border-radius:11px;color:#7897bb;background:#eff5fc}
+.timesheet-empty strong{color:#52647c;font-size:10px}
+.timesheet-empty p{margin:5px 0 12px;color:#9ba6b4;font-size:8px}
+.timesheet-modal-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(13,29,49,.48);backdrop-filter:blur(5px)}
+.timesheet-modal{width:min(100%,540px);max-height:calc(100vh - 36px);overflow:auto;padding:22px;border:1px solid #e9edf4;border-radius:17px;background:#fff;box-shadow:0 24px 70px rgba(8,25,47,.22);animation:popover-in .16s ease-out}
+.timesheet-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.timesheet-modal-heading h2{margin:0;color:#1f3047;font:800 19px 'Manrope',sans-serif;letter-spacing:-.5px}
+.timesheet-modal-heading p{margin:5px 0 0;color:#919cad;font-size:9px;line-height:1.5}
+.timesheet-form{display:flex;flex-direction:column;gap:12px;margin-top:19px}
+.timesheet-form>label,.timesheet-form-grid>label{display:flex;flex-direction:column;gap:6px;color:#65748a;font-size:9px;font-weight:800}
+.timesheet-form input:not([type=color]),.timesheet-form select,.timesheet-form textarea{width:100%;min-height:39px;padding:0 11px;border:1px solid #e5eaf1;border-radius:8px;outline:0;color:#2e4058;background:#fff;font:500 10px 'DM Sans',sans-serif}
+.timesheet-form textarea{min-height:70px;padding:10px 11px;resize:vertical}
+.timesheet-form input:focus,.timesheet-form select:focus,.timesheet-form textarea:focus{border-color:#91b7eb;box-shadow:0 0 0 3px #2875e514}
+.timesheet-form input:disabled{color:#9da7b5;background:#f7f9fc}
+.timesheet-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timesheet-form-grid label small{color:#97a4b4;font-size:7px;font-weight:500;line-height:1.4}
+.timesheet-optional{color:#a4adba;font-weight:500}
+.timesheet-earnings-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #e8f0fb;border-radius:9px;color:#6f8199;background:#f7faff;font-size:9px}
+.timesheet-earnings-preview>div{display:flex;align-items:flex-end;flex-direction:column;gap:3px}
+.timesheet-earnings-preview strong{color:#2f5f9f;font-size:14px}
+.timesheet-earnings-preview small{color:#8a9ab0;font-size:8px}
+.timesheet-status-note{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #e8edf4;border-radius:9px;color:#7e8ea2;background:#f8fafc;font-size:8px;line-height:1.5}
+.timesheet-status-note svg{flex:0 0 auto;color:#7996bb}
+.timesheet-form-error{margin:0;color:#c15d55;font-size:9px}
+.timesheet-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;padding-top:13px;border-top:1px solid #edf0f5}
+@media(max-width:1120px){.timesheet-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.timesheet-analytics-grid{grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)}}
+@media(max-width:900px){.timesheet-heading{align-items:flex-start;flex-direction:column}.timesheet-heading-actions{width:100%}.timesheet-heading-actions .button{flex:1}.timesheet-analytics-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.timesheet-metric-grid{gap:9px}.timesheet-metric{padding:12px}.timesheet-metric-period{font-size:6px}.timesheet-metric-number{font-size:17px}.timesheet-analytics-grid{gap:10px}.timesheet-chart-panel,.timesheet-pay-panel{padding:14px 13px}.timesheet-records-heading{align-items:flex-start;padding:15px 13px 12px}.timesheet-toolbar{align-items:stretch;flex-direction:column;padding:0 13px 11px}.timesheet-search{width:100%}.timesheet-filter{justify-content:space-between}.timesheet-filter select{flex:1}.timesheet-table th:first-child,.timesheet-table td:first-child{padding-left:13px}.timesheet-modal{padding:17px}.timesheet-form-grid{grid-template-columns:1fr}}
