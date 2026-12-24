@@ -317,6 +317,8 @@ export function GuidedTour({ open, onClose }: Props) {
   const [npcReply, setNpcReply] = useState<NpcReply>('intro')
   const [npcPose, setNpcPose] = useState<NpcPose>('idle')
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null)
   const cardRef = useRef<HTMLElement>(null)
   const step = STEPS[stepIndex]
   const moduleNames = [...new Set(STEPS.map(item => item.module))]
@@ -335,8 +337,11 @@ export function GuidedTour({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open || !voiceSupported) return
-    return () => window.speechSynthesis.cancel()
-  }, [open, stepIndex, npcReply, voiceSupported])
+    return () => {
+      activeUtteranceRef.current = null
+      window.speechSynthesis.cancel()
+    }
+  }, [open, voiceSupported])
 
   useEffect(() => {
     if (!open) return
@@ -410,8 +415,40 @@ export function GuidedTour({ open, onClose }: Props) {
 
   if (!open) return null
   const stopVoice = () => {
+    activeUtteranceRef.current = null
     if (voiceSupported) window.speechSynthesis.cancel()
     setIsSpeaking(false)
+  }
+  const speakText = (title: string, text: string) => {
+    if (!voiceSupported || isMuted) return
+    window.speechSynthesis.cancel()
+    const utterance = new SpeechSynthesisUtterance(title + '. ' + text)
+    utterance.lang = 'en-US'
+    utterance.rate = 0.94
+    utterance.pitch = 1.08
+    const englishVoice = window.speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase().startsWith('en'))
+    if (englishVoice) utterance.voice = englishVoice
+    activeUtteranceRef.current = utterance
+    utterance.onstart = () => {
+      if (activeUtteranceRef.current !== utterance) return
+      setIsSpeaking(true)
+      setNpcPose('speaking')
+    }
+    utterance.onend = () => {
+      if (activeUtteranceRef.current !== utterance) return
+      activeUtteranceRef.current = null
+      setIsSpeaking(false)
+      setNpcPose('celebrating')
+    }
+    utterance.onerror = () => {
+      if (activeUtteranceRef.current !== utterance) return
+      activeUtteranceRef.current = null
+      setIsSpeaking(false)
+      setNpcPose('idle')
+    }
+    setIsSpeaking(true)
+    setNpcPose('speaking')
+    window.speechSynthesis.speak(utterance)
   }
   const chooseReply = (reply: NpcReply) => {
     stopVoice()
@@ -419,25 +456,17 @@ export function GuidedTour({ open, onClose }: Props) {
     setNpcPose('pointing')
   }
   const speak = () => {
-    if (!voiceSupported) return
+    if (!voiceSupported || isMuted) return
     if (isSpeaking) {
       stopVoice()
       setNpcPose('pointing')
       return
     }
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(step.title + '. ' + npcText)
-    utterance.lang = 'en-US'
-    utterance.rate = 0.94
-    utterance.pitch = 1.08
-    const englishVoice = window.speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase().startsWith('en'))
-    if (englishVoice) utterance.voice = englishVoice
-    utterance.onstart = () => { setIsSpeaking(true); setNpcPose('speaking') }
-    utterance.onend = () => { setIsSpeaking(false); setNpcPose('celebrating') }
-    utterance.onerror = () => { setIsSpeaking(false); setNpcPose('idle') }
-    setIsSpeaking(true)
-    setNpcPose('speaking')
-    window.speechSynthesis.speak(utterance)
+    speakText(step.title, npcText)
+  }
+  const toggleMute = () => {
+    if (!isMuted) stopVoice()
+    setIsMuted(value => !value)
   }
   const skip = () => {
     stopVoice()
@@ -449,12 +478,15 @@ export function GuidedTour({ open, onClose }: Props) {
     saveTourState('completed')
     onClose()
   }
-  const moveTo = (index: number) => {
+  const moveTo = (index: number, autoplay = false) => {
+    const targetIndex = Math.max(0, Math.min(STEPS.length - 1, index))
     stopVoice()
     setNpcPose('pointing')
-    setStepIndex(Math.max(0, Math.min(STEPS.length - 1, index)))
+    setNpcReply('intro')
+    setStepIndex(targetIndex)
+    if (autoplay && !isMuted) speakText(STEPS[targetIndex].title, STEPS[targetIndex].description)
   }
-  const next = () => stepIndex === STEPS.length - 1 ? finish() : moveTo(stepIndex + 1)
+  const next = () => stepIndex === STEPS.length - 1 ? finish() : moveTo(stepIndex + 1, true)
   const topHeight = spotlight ? Math.max(0, spotlight.top) : window.innerHeight
   const sideTop = spotlight?.top ?? 0
   const sideHeight = spotlight?.height ?? 0
@@ -512,11 +544,14 @@ export function GuidedTour({ open, onClose }: Props) {
           <div className="penny-npc-question-buttons">
             <button type="button" className={npcReply === 'example' ? 'active' : ''} onClick={() => chooseReply(npcReply === 'example' ? 'intro' : 'example')}><Sparkles size={12}/> {npcReply === 'example' ? 'Hide sample' : 'Show sample'}</button>
             <button type="button" className={npcReply === 'why' ? 'active' : ''} onClick={() => chooseReply(npcReply === 'why' ? 'intro' : 'why')}><Lightbulb size={12}/> Why it matters</button>
-            <button type="button" className={'penny-npc-voice-button' + (isSpeaking ? ' is-speaking' : '')} onClick={speak} disabled={!voiceSupported} title={voiceSupported ? (isSpeaking ? 'Stop Penny speaking' : 'Listen to Penny') : 'Voice playback is not supported in this browser'}>
+            <button type="button" className={'penny-npc-mute-button' + (isMuted ? ' is-muted' : '')} onClick={toggleMute} disabled={!voiceSupported} aria-pressed={isMuted} title={voiceSupported ? (isMuted ? 'Turn Penny narration on' : 'Mute Penny narration') : 'Voice playback is not supported in this browser'}>
+              {isMuted ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isMuted ? 'Unmute' : 'Mute'}
+            </button>
+            <button type="button" className={'penny-npc-voice-button' + (isSpeaking ? ' is-speaking' : '')} onClick={speak} disabled={!voiceSupported || isMuted} title={isMuted ? 'Unmute to listen' : (isSpeaking ? 'Stop Penny speaking' : 'Listen to Penny')}>
               {isSpeaking ? <VolumeX size={12}/> : <Volume2 size={12}/>} {isSpeaking ? 'Stop voice' : 'Listen'}
             </button>
           </div>
-          <p className="penny-npc-voice-note">{voiceSupported ? 'Penny can read this step aloud using your browser voice.' : 'Voice playback is unavailable in this browser.'}</p>
+          <p className="penny-npc-voice-note">{voiceSupported ? (isMuted ? 'Narration is muted. Unmute to hear Penny again.' : 'Penny reads each new step automatically. You can also replay it here.') : 'Voice playback is unavailable in this browser.'}</p>
         </div>
       </div>
       <div className="penny-tour-footer">

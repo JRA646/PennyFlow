@@ -329,3 +329,16 @@
 @media(prefers-reduced-motion:reduce) {
   .penny-npc-point-arm,.penny-npc-mouth,.penny-npc-avatar.is-celebrating .penny-npc-point-arm { animation:none!important; }
 }
+
+
+/* Keep the mute toggle distinct from the manual listen control. */
+.penny-npc-question-buttons .penny-npc-mute-button {
+  border-color: #d9e8fa;
+  color: #2f6eb9;
+  background: #f5f9ff;
+}
+.penny-npc-question-buttons .penny-npc-mute-button.is-muted {
+  border-color: #f1d8d5;
+  color: #b65d54;
+  background: #fff7f6;
+}

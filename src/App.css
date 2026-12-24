@@ -1573,3 +1573,43 @@
 }
 .sidebar-help-card > a:hover { color: #fff; }
 .sidebar-help-card > a svg:last-child { margin-left: auto; }
+
+
+/* Sidebar navigation: place each hint below its label instead of squeezing both into one row. */
+.sidebar:not(.sidebar-collapsed) .nav-link {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 11px;
+  row-gap: 2px;
+  min-height: 48px;
+  padding: 7px 10px;
+}
+.sidebar:not(.sidebar-collapsed) .nav-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.sidebar:not(.sidebar-collapsed) .nav-link-label {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.25;
+}
+.sidebar:not(.sidebar-collapsed) .nav-link-hint {
+  display: block;
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  color: #91a6bf;
+  font-size: 8px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar:not(.sidebar-collapsed) .nav-link.active .nav-link-hint {
+  color: #c5dcf8;
+}
