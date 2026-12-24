@@ -30,7 +30,8 @@
   --debt-ink: #172d49;
   --debt-muted: #7e8da2;
   --debt-border: #e7edf5;
-  padding: 22px 28px 38px;
+  padding-top: 22px;
+  padding-bottom: 38px;
   color: var(--debt-ink);
 }
 .debt-page .panel {

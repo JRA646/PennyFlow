@@ -269,7 +269,8 @@
   --ts-ink: #172d49;
   --ts-muted: #7e8da2;
   --ts-border: #e7edf5;
-  padding: 22px 28px 38px;
+  padding-top: 22px;
+  padding-bottom: 38px;
   color: var(--ts-ink);
 }
 .timesheet-page .panel {

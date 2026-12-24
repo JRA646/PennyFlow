@@ -6,7 +6,8 @@
   --report-surface: #ffffff;
   --report-blue: #3478e5;
   --report-green: #169b74;
-  padding: 22px 28px 38px;
+  padding-top: 22px;
+  padding-bottom: 38px;
   color: var(--report-ink);
 }
 .reports-page .panel {
