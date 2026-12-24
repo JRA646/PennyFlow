@@ -38,6 +38,9 @@ npm run lint
 - features/dashboard/pages: dashboard page
 - features/dashboard/services: dashboard queries and transaction writes
 - features/dashboard/types: dashboard view models
+- features/income/pages: income transactions and source management
+- features/income/services: user-scoped income queries and CRUD operations
+- features/income/types: income module view models and form contracts
 - features/shared: shared placeholder page
 - lib/supabase.ts: typed Supabase client
 - types/database.types.ts: generated live database types
