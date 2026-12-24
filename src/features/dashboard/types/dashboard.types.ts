@@ -30,10 +30,7 @@ export interface DashboardOverview {
   budgets: BudgetItem[]
   recent: RecentActivity[]
 }
-export interface CreateTransactionInput {
-  kind: 'income' | 'expense'
-  amount: number
-  date: string
-  description: string
-  merchant?: string
+export interface DashboardQuickEntryOptions {
+  incomeSources: Array<{ id: string; name: string; currency: string }>
+  expenseCategories: Array<{ id: string; name: string; category_group: string }>
 }

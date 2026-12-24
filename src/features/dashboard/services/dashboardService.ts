@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase'
-import type { BudgetItem, CashFlowPoint, CreateTransactionInput, DashboardOverview, RecentActivity } from '../types/dashboard.types'
+import type { BudgetItem, CashFlowPoint, DashboardOverview, DashboardQuickEntryOptions, RecentActivity } from '../types/dashboard.types'
 
 const amount = (value: number | string | null | undefined) => Number(value ?? 0)
 const toIsoDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -121,25 +121,30 @@ export async function getDashboardOverview(selectedMonth: string): Promise<Dashb
   }
 }
 
-export async function createTransaction(input: CreateTransactionInput): Promise<void> {
-  const { data, error: authError } = await supabase.auth.getUser()
+export async function getDashboardQuickEntryOptions(): Promise<DashboardQuickEntryOptions> {
+  const { data: authData, error: authError } = await supabase.auth.getUser()
   if (authError) throw authError
-  const userId = data.user?.id
-  if (!userId) throw new Error('Please sign in before adding a transaction.')
-  if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error('Enter an amount greater than zero.')
+  const userId = authData.user?.id
+  if (!userId) throw new Error('Your session has expired. Please sign in again.')
 
-  if (input.kind === 'income') {
-    const { error } = await supabase.from('pf_income_entries').insert({
-      user_id: userId, amount: input.amount, currency: 'PHP', exchange_rate_to_php: 1,
-      received_date: input.date, description: input.description.trim() || null,
-    })
-    if (error) throw error
-    return
+  const [incomeResult, categoryResult] = await Promise.all([
+    supabase.from('pf_income_sources')
+      .select('id, name, currency')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .order('name', { ascending: true }),
+    supabase.from('pf_expense_categories')
+      .select('id, name, category_group')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .order('name', { ascending: true }),
+  ])
+
+  if (incomeResult.error) throw incomeResult.error
+  if (categoryResult.error) throw categoryResult.error
+
+  return {
+    incomeSources: incomeResult.data ?? [],
+    expenseCategories: categoryResult.data ?? [],
   }
-  const { error } = await supabase.from('pf_expense_transactions').insert({
-    user_id: userId, amount: input.amount, currency: 'PHP', exchange_rate_to_php: 1,
-    transaction_date: input.date, merchant: input.merchant?.trim() || null,
-    description: input.description.trim() || null,
-  })
-  if (error) throw error
 }

@@ -8,10 +8,12 @@ import {
   Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import type { LayoutContext } from '../../../components/layout/AppLayout'
-import {
-  createTransaction, getDashboardOverview,
-} from '../services/dashboardService'
-import type { DashboardOverview } from '../types/dashboard.types'
+import { getDashboardOverview, getDashboardQuickEntryOptions } from '../services/dashboardService'
+import type { DashboardOverview, DashboardQuickEntryOptions } from '../types/dashboard.types'
+import { createIncomeEntry } from '../../income/services/incomeService'
+import type { IncomeEntryInput } from '../../income/types/income.types'
+import { createExpenseTransaction } from '../../expenses/services/expenseService'
+import type { ExpenseTransactionInput } from '../../expenses/types/expense.types'
 
 const money = (value: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(value)
 const exactMoney = (value: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
@@ -42,11 +44,18 @@ export function DashboardPage() {
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const [quickEntryOptions, setQuickEntryOptions] = useState<DashboardQuickEntryOptions | null>(null)
+  const [optionsLoading, setOptionsLoading] = useState(false)
   const [kind, setKind] = useState<'income' | 'expense'>('expense')
   const [amount, setAmount] = useState('')
+  const [currency, setCurrency] = useState('PHP')
+  const [exchangeRateToPhp, setExchangeRateToPhp] = useState('1')
   const [date, setDate] = useState(today)
   const [description, setDescription] = useState('')
   const [merchant, setMerchant] = useState('')
+  const [incomeSourceId, setIncomeSourceId] = useState('')
+  const [categoryId, setCategoryId] = useState('')
+  const [referenceNumber, setReferenceNumber] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
 
   const load = useCallback(async (isRefresh = false) => {
@@ -60,6 +69,28 @@ export function DashboardPage() {
 
   useEffect(() => { void load() }, [load, refreshKey])
 
+  const openQuickAdd = (nextKind: 'income' | 'expense' = 'expense') => {
+    setKind(nextKind)
+    setAmount('')
+    setCurrency('PHP')
+    setExchangeRateToPhp('1')
+    setDate(selectedMonth === today().slice(0, 7) ? today() : `${selectedMonth}-01`)
+    setDescription('')
+    setMerchant('')
+    setIncomeSourceId('')
+    setCategoryId('')
+    setReferenceNumber('')
+    setFormError('')
+    setQuickAddOpen(true)
+    if (!quickEntryOptions && !optionsLoading) {
+      setOptionsLoading(true)
+      void getDashboardQuickEntryOptions()
+        .then(setQuickEntryOptions)
+        .catch(cause => setFormError(cause instanceof Error ? cause.message : 'Unable to load your income sources and expense categories.'))
+        .finally(() => setOptionsLoading(false))
+    }
+  }
+
   const cashFlowNet = (data?.income ?? 0) - (data?.expenses ?? 0) - (data?.debtPaid ?? 0)
   const budgetTotal = useMemo(() => (data?.budgets ?? []).reduce((sum, item) => sum + item.planned, 0), [data])
   const spentTotal = useMemo(() => (data?.budgets ?? []).reduce((sum, item) => sum + item.spent, 0), [data])
@@ -69,12 +100,42 @@ export function DashboardPage() {
     setFormError('')
     setSaving(true)
     try {
-      await createTransaction({ kind, amount: Number(amount), date, description, merchant: kind === 'expense' ? merchant : undefined })
+      if (kind === 'income') {
+        const input: IncomeEntryInput = {
+          incomeSourceId: incomeSourceId || null,
+          amount: Number(amount),
+          currency,
+          exchangeRateToPhp: Number(exchangeRateToPhp),
+          receivedDate: date,
+          description,
+          referenceNumber,
+        }
+        await createIncomeEntry(input)
+      } else {
+        const input: ExpenseTransactionInput = {
+          categoryId: categoryId || null,
+          amount: Number(amount),
+          currency,
+          exchangeRateToPhp: Number(exchangeRateToPhp),
+          transactionDate: date,
+          merchant,
+          description,
+        }
+        await createExpenseTransaction(input)
+      }
       setQuickAddOpen(false)
-      setAmount(''); setDescription(''); setMerchant('')
+      setAmount('')
+      setDescription('')
+      setMerchant('')
+      setIncomeSourceId('')
+      setCategoryId('')
+      setReferenceNumber('')
       setRefreshKey(value => value + 1)
-    } catch (cause) { setFormError(cause instanceof Error ? cause.message : 'Unable to save this transaction.') }
-    finally { setSaving(false) }
+    } catch (cause) {
+      setFormError(cause instanceof Error ? cause.message : 'Unable to save this transaction.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return <div className="page-content dashboard-page">
@@ -82,14 +143,14 @@ export function DashboardPage() {
       <div><p className="eyebrow">YOUR FINANCIAL OVERVIEW</p><h1>Good morning. Here's your money at a glance.</h1><p className="page-description">A clear picture of your finances for {monthLabel(selectedMonth)}.</p></div>
       <div className="heading-actions">
         <button className="button button-secondary refresh-button" onClick={() => void load(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''}/>{refreshing ? 'Refreshing' : 'Refresh'}</button>
-        <button className="button button-primary" onClick={() => { setFormError(''); setQuickAddOpen(true) }}><Plus size={16}/> Add transaction</button>
+        <button className="button button-primary" onClick={() => openQuickAdd('expense')}><Plus size={16}/> Add transaction</button>
       </div>
     </div>
 
     {error && <div className="alert alert-error"><span>{error}</span><button onClick={() => void load(true)}>Try again</button></div>}
 
     <section className="metric-grid">
-      <MetricCard title="Total income" value={loading ? '—' : money(data?.income ?? 0)} helper="Money received this month" tone="blue" icon={<ArrowDownLeft size={19}/>} trend="Income"/>
+      <MetricCard title="Total income" value={loading ? '—' : money(data?.income ?? 0)} helper="Money received this month" tone="blue" icon={<ArrowDownLeft size={19}/>} />
       <MetricCard title="Total expenses" value={loading ? '—' : money(data?.expenses ?? 0)} helper="Recorded spending this month" tone="orange" icon={<ArrowUpRight size={19}/>}/>
       <MetricCard title="Outstanding debt" value={loading ? '—' : money(data?.debtBalance ?? 0)} helper="Remaining across active debts" tone="violet" icon={<CreditCard size={18}/>}/>
       <MetricCard title="Savings contributions" value={loading ? '—' : money(data?.savings ?? 0)} helper="Added to goals this month" tone="green" icon={<CircleDollarSign size={19}/>}/>
@@ -142,7 +203,7 @@ export function DashboardPage() {
           <div className={`transaction-icon transaction-${item.kind}`}>{item.kind === 'income' ? <ArrowDownLeft size={17}/> : item.kind === 'debt' ? <CreditCard size={16}/> : item.kind === 'savings' ? <PiggyBank size={16}/> : <ArrowUpRight size={17}/>}</div>
           <div className="transaction-copy"><strong>{item.title}</strong><span>{item.subtitle} <i/> {dateLabel(item.date)}</span></div>
           <strong className={item.amount >= 0 ? 'amount-positive' : 'amount-negative'}>{item.amount >= 0 ? '+' : '−'}{exactMoney(Math.abs(item.amount))}</strong>
-        </div>)}</div> : <div className="empty-state"><span className="empty-state-icon"><CircleDollarSign size={21}/></span><strong>No activity yet</strong><p>Transactions you add will appear here.</p><button className="text-action" onClick={() => setQuickAddOpen(true)}>Add your first transaction <ChevronRight size={14}/></button></div>}
+        </div>)}</div> : <div className="empty-state"><span className="empty-state-icon"><CircleDollarSign size={21}/></span><strong>No activity yet</strong><p>Transactions you add will appear here.</p><button className="text-action" onClick={() => openQuickAdd('expense')}>Add your first transaction <ChevronRight size={14}/></button></div>}
       </article>
 
       <article className="panel insight-panel">
@@ -156,16 +217,67 @@ export function DashboardPage() {
     </section>
     <p className="dashboard-footnote">PennyFlow · Your money, in flow.</p>
 
-    {quickAddOpen && <div className="modal-overlay">
-      <section className="quick-add-modal" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
-        <div className="modal-heading"><div><p className="eyebrow">QUICK ENTRY</p><h2 id="quick-add-title">Add transaction</h2><p>Record income or spending in your ledger.</p></div><button className="icon-button" onClick={() => setQuickAddOpen(false)} aria-label="Close"><X size={19}/></button></div>
-        <form className="quick-add-form" onSubmit={submitQuickAdd}>
-          <div className="transaction-type-switch"><button type="button" className={kind === 'expense' ? 'selected expense-selected' : ''} onClick={() => setKind('expense')}><ArrowUpRight size={15}/> Expense</button><button type="button" className={kind === 'income' ? 'selected income-selected' : ''} onClick={() => setKind('income')}><ArrowDownLeft size={15}/> Income</button></div>
-          <label>Amount (PHP)<span className="amount-input-wrap"><span>₱</span><input type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" required autoFocus/></span></label>
-          <div className="form-two-columns"><label>Date<input type="date" value={date} onChange={e => setDate(e.target.value)} required/></label><label>{kind === 'expense' ? 'Merchant' : 'Source / note'}<input value={kind === 'expense' ? merchant : description} onChange={e => kind === 'expense' ? setMerchant(e.target.value) : setDescription(e.target.value)} placeholder={kind === 'expense' ? 'Where did you spend?' : 'Where did it come from?'}/></label></div>
-          {kind === 'expense' && <label>Description<input value={description} onChange={e => setDescription(e.target.value)} placeholder="What was this expense for?"/></label>}
+    {quickAddOpen && <div className="modal-overlay dashboard-quick-entry-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setQuickAddOpen(false) }}>
+      <section className="quick-add-modal dashboard-quick-entry" role="dialog" aria-modal="true" aria-labelledby="quick-add-title">
+        <div className="modal-heading dashboard-quick-entry-heading">
+          <div><p className="eyebrow">QUICK ENTRY</p><h2 id="quick-add-title">Add a transaction</h2><p>Save directly to your {kind === 'income' ? 'income' : 'expense'} ledger.</p></div>
+          <button className="icon-button" onClick={() => setQuickAddOpen(false)} aria-label="Close"><X size={19}/></button>
+        </div>
+        <form className="quick-add-form dashboard-quick-entry-form" onSubmit={submitQuickAdd}>
+          <div className="transaction-type-switch" role="group" aria-label="Transaction type">
+            <button type="button" className={kind === 'expense' ? 'selected expense-selected' : ''} onClick={() => { setKind('expense'); setFormError('') }}><ArrowUpRight size={15}/> Expense</button>
+            <button type="button" className={kind === 'income' ? 'selected income-selected' : ''} onClick={() => { setKind('income'); setFormError('') }}><ArrowDownLeft size={15}/> Income</button>
+          </div>
+          {optionsLoading && <div className="quick-entry-loading"><span className="loading-spinner"/> Loading your ledger options...</div>}
+          {kind === 'income' ? <label>Income source
+            <select value={incomeSourceId} onChange={event => {
+              const sourceId = event.target.value
+              const source = quickEntryOptions?.incomeSources.find(item => item.id === sourceId)
+              setIncomeSourceId(sourceId)
+              if (source) {
+                setCurrency(source.currency)
+                setExchangeRateToPhp(source.currency === 'PHP' ? '1' : '')
+              }
+            }}>
+              <option value="">Unassigned income</option>
+              {(quickEntryOptions?.incomeSources ?? []).map(source => <option key={source.id} value={source.id}>{source.name} · {source.currency}</option>)}
+            </select>
+          </label> : <label>Expense category
+            <select value={categoryId} onChange={event => setCategoryId(event.target.value)}>
+              <option value="">Uncategorized</option>
+              {(quickEntryOptions?.expenseCategories ?? []).map(category => <option key={category.id} value={category.id}>{category.name} · {category.category_group}</option>)}
+            </select>
+          </label>}
+          <div className="form-two-columns quick-entry-primary-fields">
+            <label>Amount
+              <span className="amount-input-wrap"><span>{currency}</span><input type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} placeholder="0.00" required autoFocus/></span>
+            </label>
+            <label>Currency
+              <select value={currency} onChange={event => {
+                setCurrency(event.target.value)
+                setExchangeRateToPhp(event.target.value === 'PHP' ? '1' : '')
+              }}>
+                {['PHP', 'USD', 'AUD', 'EUR', 'GBP', 'SGD', 'CAD', 'JPY'].map(code => <option key={code} value={code}>{code}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="form-two-columns">
+            <label>{kind === 'income' ? 'Date received' : 'Transaction date'}<input type="date" value={date} onChange={event => setDate(event.target.value)} required/></label>
+            <label>Exchange rate to PHP<input type="number" min="0.000001" step="0.000001" value={exchangeRateToPhp} onChange={event => setExchangeRateToPhp(event.target.value)} placeholder="Enter rate" required disabled={currency === 'PHP'}/></label>
+          </div>
+          {currency !== 'PHP' && <p className="quick-entry-fx-note">Enter the exchange rate used for this transaction. {amount && Number(exchangeRateToPhp) > 0 && Number.isFinite(Number(amount)) ? <>PHP equivalent: <strong>{exactMoney(Number(amount) * Number(exchangeRateToPhp))}</strong></> : 'The PHP equivalent is stored with the ledger entry.'}</p>}
+          {kind === 'income' ? <>
+            <label>Description <span className="quick-entry-optional">Optional</span><input value={description} onChange={event => setDescription(event.target.value)} placeholder="e.g. Monthly salary, freelance payment"/></label>
+            <label>Reference number <span className="quick-entry-optional">Optional</span><input value={referenceNumber} onChange={event => setReferenceNumber(event.target.value)} placeholder="Bank reference or transaction ID"/></label>
+          </> : <>
+            <label>Merchant <span className="quick-entry-optional">Optional</span><input value={merchant} onChange={event => setMerchant(event.target.value)} placeholder="e.g. Grocery store, utility provider"/></label>
+            <label>Description <span className="quick-entry-optional">Optional</span><input value={description} onChange={event => setDescription(event.target.value)} placeholder="What was this expense for?"/></label>
+          </>}
           {formError && <p className="form-error" role="alert">{formError}</p>}
-          <div className="modal-actions"><button type="button" className="button button-secondary" onClick={() => setQuickAddOpen(false)}>Cancel</button><button type="submit" className="button button-primary" disabled={saving}>{saving ? 'Saving...' : <><Check size={15}/> Save transaction</>}</button></div>
+          <div className="modal-actions">
+            <button type="button" className="button button-secondary" onClick={() => setQuickAddOpen(false)}>Cancel</button>
+            <button type="submit" className="button button-primary" disabled={saving || optionsLoading}>{saving ? 'Saving...' : <><Check size={15}/> Save {kind}</>}</button>
+          </div>
         </form>
       </section>
     </div>}
