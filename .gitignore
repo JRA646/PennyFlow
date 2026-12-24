@@ -62,3 +62,6 @@ supabase/.branches/
 *.log
 .cache/
 .tmp/
+
+.vercel
+.env*
