@@ -1,0 +1,6 @@
+import { Bell, CalendarDays, ChevronDown, Menu, Search, SlidersHorizontal } from 'lucide-react'
+interface HeaderProps { onMenuClick:()=>void }
+export function Header({onMenuClick}:HeaderProps) {
+ const month=new Intl.DateTimeFormat('en-PH',{month:'long',year:'numeric'}).format(new Date())
+ return <header className="topbar"><div className="topbar-left"><button className="icon-button mobile-menu-button" onClick={onMenuClick} aria-label="Open navigation"><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Overview</strong></div></div><div className="topbar-actions"><button className="period-button"><CalendarDays size={16}/><span>{month}</span><ChevronDown size={14}/></button><button className="icon-button search-button" aria-label="Search"><Search size={18}/></button><button className="icon-button filter-button" aria-label="Quick filters"><SlidersHorizontal size={18}/></button><span className="topbar-divider"/><button className="icon-button notification-button" aria-label="Notifications"><Bell size={18}/><i/></button><button className="profile-button"><span className="profile-avatar">PF</span><span className="profile-name">My account</span><ChevronDown size={14}/></button></div></header>
+}
